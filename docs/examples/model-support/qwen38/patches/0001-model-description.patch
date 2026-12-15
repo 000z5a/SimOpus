@@ -1,0 +1,397 @@
+From 9822e703aef6ede77d408e81f5c95ba5018a913b Mon Sep 17 00:00:00 2001
+From: Tutorial reference <tutorial@example.org>
+Date: Tue, 24 Nov 2026 15:05:57 +0800
+Subject: [PATCH 1/4] tutorial: model description
+
+---
+ .../configs/Qwen--Qwen3.8-27B_config.json     | 140 +++++++++++++++
+ .../estimator/models/configs/manifest.json    |   7 +
+ src/simopus/sdk/estimator/models/families.py  |   2 +
+ .../estimator/models/umd/templates/qwen35.py  |  14 ++
+ .../models/umd/templates/qwen35_dense.py      | 159 ++++++++++++++++++
+ 5 files changed, 322 insertions(+)
+ create mode 100644 src/simopus/sdk/estimator/models/configs/Qwen--Qwen3.8-27B_config.json
+ create mode 100644 src/simopus/sdk/estimator/models/umd/templates/qwen35_dense.py
+
+diff --git a/src/simopus/sdk/estimator/models/configs/Qwen--Qwen3.8-27B_config.json b/src/simopus/sdk/estimator/models/configs/Qwen--Qwen3.8-27B_config.json
+new file mode 100644
+index 0000000..706cebd
+--- /dev/null
++++ b/src/simopus/sdk/estimator/models/configs/Qwen--Qwen3.8-27B_config.json
+@@ -0,0 +1,140 @@
++{
++    "architectures": [
++        "Qwen3_5ForConditionalGeneration"
++    ],
++    "image_token_id": 248056,
++    "language_model_only": false,
++    "model_type": "qwen3_5",
++    "text_config": {
++        "attention_bias": false,
++        "attention_dropout": 0.0,
++        "attn_output_gate": true,
++        "bos_token_id": 248044,
++        "dtype": "bfloat16",
++        "eos_token_id": 248044,
++        "full_attention_interval": 4,
++        "head_dim": 256,
++        "hidden_act": "silu",
++        "hidden_size": 5120,
++        "initializer_range": 0.02,
++        "intermediate_size": 17408,
++        "layer_types": [
++            "linear_attention",
++            "linear_attention",
++            "linear_attention",
++            "full_attention",
++            "linear_attention",
++            "linear_attention",
++            "linear_attention",
++            "full_attention",
++            "linear_attention",
++            "linear_attention",
++            "linear_attention",
++            "full_attention",
++            "linear_attention",
++            "linear_attention",
++            "linear_attention",
++            "full_attention",
++            "linear_attention",
++            "linear_attention",
++            "linear_attention",
++            "full_attention",
++            "linear_attention",
++            "linear_attention",
++            "linear_attention",
++            "full_attention",
++            "linear_attention",
++            "linear_attention",
++            "linear_attention",
++            "full_attention",
++            "linear_attention",
++            "linear_attention",
++            "linear_attention",
++            "full_attention",
++            "linear_attention",
++            "linear_attention",
++            "linear_attention",
++            "full_attention",
++            "linear_attention",
++            "linear_attention",
++            "linear_attention",
++            "full_attention",
++            "linear_attention",
++            "linear_attention",
++            "linear_attention",
++            "full_attention",
++            "linear_attention",
++            "linear_attention",
++            "linear_attention",
++            "full_attention",
++            "linear_attention",
++            "linear_attention",
++            "linear_attention",
++            "full_attention",
++            "linear_attention",
++            "linear_attention",
++            "linear_attention",
++            "full_attention",
++            "linear_attention",
++            "linear_attention",
++            "linear_attention",
++            "full_attention",
++            "linear_attention",
++            "linear_attention",
++            "linear_attention",
++            "full_attention"
++        ],
++        "linear_conv_kernel_dim": 4,
++        "linear_key_head_dim": 128,
++        "linear_num_key_heads": 16,
++        "linear_num_value_heads": 48,
++        "linear_value_head_dim": 128,
++        "mamba_ssm_dtype": "float32",
++        "max_position_embeddings": 262144,
++        "model_type": "qwen3_5_text",
++        "mtp_num_hidden_layers": 1,
++        "mtp_use_dedicated_embeddings": false,
++        "num_attention_heads": 24,
++        "num_hidden_layers": 64,
++        "num_key_value_heads": 4,
++        "output_gate_type": "swish",
++        "pad_token_id": null,
++        "partial_rotary_factor": 0.25,
++        "rms_norm_eps": 1e-06,
++        "rope_parameters": {
++            "mrope_interleaved": true,
++            "mrope_section": [
++                11,
++                11,
++                10
++            ],
++            "partial_rotary_factor": 0.25,
++            "rope_theta": 10000000,
++            "rope_type": "default"
++        },
++        "tie_word_embeddings": false,
++        "use_cache": true,
++        "vocab_size": 248320
++    },
++    "tie_word_embeddings": false,
++    "transformers_version": "5.8.0.dev0",
++    "video_token_id": 248057,
++    "vision_config": {
++        "deepstack_visual_indexes": [],
++        "depth": 27,
++        "hidden_act": "gelu_pytorch_tanh",
++        "hidden_size": 1152,
++        "in_channels": 3,
++        "initializer_range": 0.02,
++        "intermediate_size": 4304,
++        "model_type": "qwen3_5",
++        "num_heads": 16,
++        "num_position_embeddings": 2304,
++        "out_hidden_size": 5120,
++        "patch_size": 16,
++        "spatial_merge_size": 2,
++        "temporal_patch_size": 2
++    },
++    "vision_end_token_id": 248054,
++    "vision_start_token_id": 248053
++}
+\ No newline at end of file
+diff --git a/src/simopus/sdk/estimator/models/configs/manifest.json b/src/simopus/sdk/estimator/models/configs/manifest.json
+index cc69763..a2dcdad 100644
+--- a/src/simopus/sdk/estimator/models/configs/manifest.json
++++ b/src/simopus/sdk/estimator/models/configs/manifest.json
+@@ -107,6 +107,13 @@
+       "family": "DEEPSEEKV41",
+       "source_url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/dba1be0a40aa45a94ad051997016db3960a90277/config.json",
+       "source_revision": "dba1be0a40aa45a94ad051997016db3960a90277"
++    },
++    "Qwen/Qwen3.8-27B": {
++      "filename": "Qwen--Qwen3.8-27B_config.json",
++      "architecture": "Qwen3_5ForConditionalGeneration",
++      "family": "QWEN35",
++      "source_url": "https://huggingface.co/Qwen/Qwen3.8-27B/blob/1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0/config.json",
++      "source_revision": "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0"
+     }
+   }
+ }
+diff --git a/src/simopus/sdk/estimator/models/families.py b/src/simopus/sdk/estimator/models/families.py
+index ef06695..e2c6147 100644
+--- a/src/simopus/sdk/estimator/models/families.py
++++ b/src/simopus/sdk/estimator/models/families.py
+@@ -8,6 +8,8 @@ ARCHITECTURE_TO_MODEL_FAMILY: dict[str, str] = {
+     "DeepseekV3ForCausalLM": "DEEPSEEK",
+     "KimiK25ForConditionalGeneration": "KIMIK25",
+     "Qwen3_5MoeForConditionalGeneration": "QWEN35",
++    "Qwen3_5ForConditionalGeneration": "QWEN35",
++    "Qwen3_5ForCausalLM": "QWEN35",
+     "KimiK3ForConditionalGeneration": "KIMIK3",
+     "MiniMaxM3SparseForConditionalGeneration": "DEEPSEEKV32",
+     "DeepseekV32ForCausalLM": "DEEPSEEKV32",
+diff --git a/src/simopus/sdk/estimator/models/umd/templates/qwen35.py b/src/simopus/sdk/estimator/models/umd/templates/qwen35.py
+index bf235a3..53d9337 100644
+--- a/src/simopus/sdk/estimator/models/umd/templates/qwen35.py
++++ b/src/simopus/sdk/estimator/models/umd/templates/qwen35.py
+@@ -54,6 +54,12 @@ def build_qwen35_geometry(
+     config_dir: str | Path | None = None,
+ ) -> dict[str, Any]:
+     cfg = load_language_backbone_config(hf_id, path=path, config_dir=config_dir)
++    if cfg.get("model_type") == "qwen3_5_text":
++        from simopus.sdk.estimator.models.umd.templates.qwen35_dense import (
++            build_dense_geometry,
++        )
++
++        return build_dense_geometry(hf_id, cfg)
+     ext = cfg.get("simopus")
+     ext = ext if isinstance(ext, dict) else {}
+     hidden = int(cfg["hidden_size"])
+@@ -251,6 +257,12 @@ _DECODE_COMPOSITION = [
+ 
+ 
+ def build_qwen35_op_graph(geometry: Mapping[str, Any]) -> OpGraph:
++    if geometry.get("ffn_type") == "dense":
++        from simopus.sdk.estimator.models.umd.templates.qwen35_dense import (
++            build_dense_graph,
++        )
++
++        return build_dense_graph(geometry)
+     prefill_tokens = ["mul", "B", "S"]
+     # Unfused Qwen2MoeMLP uses the TP group, independently of routed-expert EP.
+     shared_inter = ["div", "shared_expert_intermediate_size", "tp"]
+@@ -305,6 +317,8 @@ def bind_qwen35_runtime(
+     tp = int(env.get("tp", point.get("tp", 1)))
+     ep = int(env.get("ep", point.get("ep", 1)))
+     pp = int(env.get("pp", point.get("pp", 1)))
++    if geometry.get("ffn_type") == "dense" and (ep != 1 or pp != 1):
++        raise ValueError("dense hybrid forward estimates require EP1 and PP1")
+     pp_bubble = float(geometry.get("pp_bubble_per_extra_rank", 0.0))
+     env["moe_tp_size"] = resolve_sglang_parallel_layout(
+         attention_tp=tp,
+diff --git a/src/simopus/sdk/estimator/models/umd/templates/qwen35_dense.py b/src/simopus/sdk/estimator/models/umd/templates/qwen35_dense.py
+new file mode 100644
+index 0000000..712f718
+--- /dev/null
++++ b/src/simopus/sdk/estimator/models/umd/templates/qwen35_dense.py
+@@ -0,0 +1,159 @@
++"""Dense Qwen hybrid decoder: native GDN, gated GQA and dense FFN modules.
++
++Module timings describe one TP rank at its actual local geometry. Collectives
++and normalization probes are separate; this is a composed forward estimate.
++"""
++
++from __future__ import annotations
++
++from collections.abc import Mapping
++from typing import Any
++
++from simopus.sdk.estimator.models.umd.description import OpGraph, OpNode
++
++
++def build_dense_geometry(hf_id: str, cfg: Mapping[str, Any]) -> dict[str, Any]:
++    if cfg.get("quantization_config"):
++        raise NotImplementedError(
++            "the dense hybrid graph currently describes unquantized BF16 modules"
++        )
++    types = list(cfg["layer_types"])
++    layers = int(cfg["num_hidden_layers"])
++    if len(types) != layers or set(types) != {"linear_attention", "full_attention"}:
++        raise ValueError(
++            "a dense hybrid config must describe both kinds of decoder layer"
++        )
++    keys = (
++        "hidden_size",
++        "intermediate_size",
++        "head_dim",
++        "linear_num_key_heads",
++        "linear_num_value_heads",
++        "linear_key_head_dim",
++        "linear_value_head_dim",
++        "linear_conv_kernel_dim",
++        "vocab_size",
++    )
++    return {
++        **{key: int(cfg[key]) for key in keys},
++        "ffn_type": "dense",
++        "ffn_quant": "bfloat16",
++        "name": hf_id.split("/")[-1].lower(),
++        "num_layers": layers,
++        "hidden": int(cfg["hidden_size"]),
++        "n_heads": int(cfg["num_attention_heads"]),
++        "n_kv": int(cfg["num_key_value_heads"]),
++        "layer_types": types,
++        "full_attention_layers": types.count("full_attention"),
++        "linear_attention_layers": types.count("linear_attention"),
++        "attn_dtype": "bfloat16",
++        "kv_cache_dtype": "bfloat16",
++        "conv_state_dtype": "bfloat16",
++        "gdn_state_dtype": str(cfg.get("mamba_ssm_dtype", "float32")),
++        "kv_cache_layout": "hybrid_gqa_gdn",
++        "micro_overhead_ms_per_layer": 0.0,
++        "pp_bubble_per_extra_rank": 0.0,
++    }
++
++
++def _attention(kind: str, *, prefill: bool) -> OpNode:
++    phase = "prefill" if prefill else "decode"
++    gdn = kind == "gdn"
++    shape = {
++        "model_path": "model_path",
++        "architecture": "architecture",
++        "hidden_size": "hidden_size",
++        "batch_size": "B",
++        "tp_size": "tp",
++        "attn_dtype": "attn_dtype",
++        "exec_mode": "exec_mode",
++        "num_heads": ["div", "linear_num_key_heads" if gdn else "n_heads", "tp"],
++        "head_dim": "linear_key_head_dim" if gdn else "head_dim",
++        **({"extend_len": "S"} if prefill else {"prefix_len": 0 if gdn else "G"}),
++    }
++    if gdn:
++        shape.update(
++            {
++                "num_value_heads": ["div", "linear_num_value_heads", "tp"],
++                "value_head_dim": "linear_value_head_dim",
++                "conv_kernel_size": "linear_conv_kernel_dim",
++                "conv_state_dtype": "conv_state_dtype",
++                "temporal_state_dtype": "gdn_state_dtype",
++            }
++        )
++    else:
++        shape["num_kv_heads"] = ["ceil_div", "n_kv", "tp"]
++        shape["kv_cache_dtype"] = "kv_cache_dtype"
++    return OpNode(id=kind, op=f"{kind}_{phase}_module", layer_group=kind, shape=shape)
++
++
++def build_dense_graph(geometry: Mapping[str, Any]) -> OpGraph:
++    def phase(prefill):
++        tokens = ["mul", "B", "S"] if prefill else "B"
++        return (
++            _attention("gdn", prefill=prefill),
++            _attention("gated_gqa", prefill=prefill),
++            OpNode(
++                id="mlp",
++                op="ffn_module",
++                layer_group="all",
++                shape={
++                    "num_tokens": tokens,
++                    "hidden_size": "hidden",
++                    "intermediate_size": "intermediate_size",
++                    "tp_size": "tp",
++                    "quant": "ffn_quant",
++                    "exec_mode": "exec_mode",
++                },
++            ),
++            OpNode(
++                id="norm",
++                op="const_latency",
++                layer_group="all",
++                shape={"ms": "micro_overhead_ms_per_layer"},
++            ),
++            OpNode(
++                id="tp_reduce",
++                op="allreduce",
++                count=2,
++                layer_group="all",
++                cond=["gt", "tp", 1],
++                shape={
++                    "size_bytes": ["mul", tokens, "hidden", 2],
++                    "tp_size": "tp",
++                    "tensor_dtype": ["lit", "bfloat16"],
++                },
++            ),
++            OpNode(
++                id="logits",
++                op="gemm",
++                layer_group="outer",
++                shape={
++                    "m": "B",
++                    "n": ["div", "vocab_size", "tp"],
++                    "k": "hidden",
++                    "quant": "ffn_quant",
++                    "exec_mode": "exec_mode",
++                },
++            ),
++        )
++
++    def composition(nodes):
++        return [
++            "sum",
++            *[["repeat", node.layer_group, ["node", node.id]] for node in nodes],
++        ]
++
++    prefill, decode = phase(True), phase(False)
++    return OpGraph(
++        prefill=prefill,
++        decode=decode,
++        layer_repeat={
++            "gdn": int(geometry["linear_attention_layers"]),
++            "gated_gqa": int(geometry["full_attention_layers"]),
++            "all": int(geometry["num_layers"]),
++            "outer": 1,
++        },
++        prefill_composition=composition(prefill),
++        decode_composition=composition(decode),
++    )

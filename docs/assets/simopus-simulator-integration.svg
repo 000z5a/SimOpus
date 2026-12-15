@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 612" width="1080" height="612" role="img" aria-labelledby="title description">
+<title id="title">Simulator integration: native serving logic with SDK costs</title><desc id="description">AgentX Harness supplies requests. SGLang owns scheduling, cache and request progress. Its provider calls the public SimOpus SDK and returns forward and prompt latency to advance virtual time.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 L7 4 L1 7" fill="none" stroke="#86817a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<style>
+text{font-family:"DM Sans","Segoe UI",Arial,sans-serif;fill:#1b1916}
+.figure-title{font-size:26px;font-weight:650;letter-spacing:-.5px}.subtitle{font-size:16px;fill:#5d5952}
+.panel{fill:#efede8;stroke:#d9d5ce;stroke-width:1}.eyebrow{font-size:14px;font-weight:650;letter-spacing:1.3px;fill:#5d5952}
+.edge{stroke:#86817a;stroke-width:1.6;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.card rect{fill:#ffffff;stroke:#d9d5ce;stroke-width:1.2}.card.blue rect{fill:#fae7e7;stroke:#d7191f}.card.amber rect{fill:#fff2de;stroke:#b86e00}
+.card-title{font-size:18px;font-weight:600}.detail{font-size:16px;fill:#5d5952}.label{font-size:14px;fill:#5d5952}
+</style>
+<rect width="1080" height="612" rx="16" fill="#f6f5f2"/>
+<text x="36" y="43" class="figure-title" text-anchor="start">Native serving logic. SDK costs.</text>
+<rect class="panel" x="24" y="102" width="686" height="260" rx="14"/><text x="48" y="131" class="eyebrow" text-anchor="start">NATIVE SERVING</text>
+<rect class="panel" x="746" y="102" width="310" height="448" rx="14"/><text x="770" y="131" class="eyebrow" text-anchor="start">SIMOPUS INTEGRATION</text>
+<path class="edge" d="M272 210 H368" marker-end="url(#arrow)"/>
+<path class="edge" d="M678 210 H780" marker-end="url(#arrow)"/>
+<path class="edge" d="M910 266 V410" marker-end="url(#arrow)"/>
+<path class="edge" d="M780 462 H523 V330" marker-end="url(#arrow)"/>
+<path class="edge" d="M368 286 H157 V266" marker-end="url(#arrow)"/>
+<text x="320" y="196" class="label" text-anchor="middle">requests</text>
+<text x="729" y="196" class="label" text-anchor="middle">forward facts</text>
+<text x="930" y="332" class="label" text-anchor="start">public SDK call</text>
+<text x="641" y="448" class="label" text-anchor="middle">forward and prompt latency</text>
+<text x="251" y="315" class="label" text-anchor="middle">completion / next turn</text>
+<g class="card neutral"><rect x="42" y="166" width="230" height="100" rx="10"/><text x="157" y="195" class="card-title" text-anchor="middle">AgentX Harness</text><text x="157" y="217" class="detail" text-anchor="middle">Trace · arrival process</text></g>
+<g class="card blue"><rect x="368" y="166" width="310" height="164" rx="10"/><text x="523" y="195" class="card-title" text-anchor="middle">SGLang Simulator</text><text x="523" y="217" class="detail" text-anchor="middle">Scheduler · batching · cache</text><text x="523" y="235" class="detail" text-anchor="middle">Virtual clock · request progress</text></g>
+<g class="card neutral"><rect x="780" y="166" width="260" height="100" rx="10"/><text x="910" y="195" class="card-title" text-anchor="middle">Provider adapter</text><text x="910" y="217" class="detail" text-anchor="middle">Translate inputs and units</text></g>
+<g class="card amber"><rect x="780" y="410" width="260" height="104" rx="10"/><text x="910" y="439" class="card-title" text-anchor="middle">SimOpus SDK</text><text x="910" y="461" class="detail" text-anchor="middle">UMD · operation costs · PerfDB</text><text x="910" y="479" class="detail" text-anchor="middle">Exact execution profile</text></g>
+<text x="540" y="584" class="detail" text-anchor="middle">The Simulator owns request progress and virtual time; SimOpus prices each forward and each prompt.</text>
+</svg>

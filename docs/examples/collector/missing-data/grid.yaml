@@ -1,0 +1,7 @@
+# Explicit UMD workload grid; this file does not select a GPU execution runtime.
+grid:
+  B: [1]
+  S: [4096]
+  G: [4096]
+  tp: [8]
+  ep: [1]

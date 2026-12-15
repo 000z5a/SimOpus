@@ -1,0 +1,8 @@
+{
+  "name": "simopus-docs-site",
+  "private": true,
+  "description": "Pins the Mintlify CLI of the documentation site, whose pages come from docs/.",
+  "devDependencies": {
+    "mint": "4.3.19"
+  }
+}

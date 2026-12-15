@@ -1,0 +1,13 @@
+# Build context for docker/Dockerfile: only what it copies or mounts.
+**
+!pyproject.toml
+!README.md
+!LICENSE
+!src
+!src/**
+!docker
+!docker/**
+!scripts/packaging/hatch_build.py
+**/__pycache__
+**/*.pyc
+src/simopus/_build_metadata.json

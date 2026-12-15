@@ -1,0 +1,392 @@
+From a153db999ba9bff3d2d9391aefe0a5ed276906fb Mon Sep 17 00:00:00 2001
+From: Tutorial reference <tutorial@example.org>
+Date: Tue, 24 Nov 2026 15:05:58 +0800
+Subject: [PATCH 2/4] tutorial: operation costs
+
+---
+ .../sdk/estimator/models/umd/op_factory.py    |  18 +++
+ .../operations/compute/native_module.py       | 149 ++++++++++++++++++
+ src/simopus/sdk/perfdb/schema/__init__.py     |   4 +
+ src/simopus/sdk/perfdb/schema/rows.py         |  45 +++++-
+ src/simopus/sdk/perfdb/schema/schema.sql      |  56 ++++++-
+ src/simopus/sdk/perfdb/schema/types.py        |   2 +-
+ 6 files changed, 270 insertions(+), 4 deletions(-)
+ create mode 100644 src/simopus/sdk/estimator/operations/compute/native_module.py
+
+diff --git a/src/simopus/sdk/estimator/models/umd/op_factory.py b/src/simopus/sdk/estimator/models/umd/op_factory.py
+index b150de3..af9391e 100644
+--- a/src/simopus/sdk/estimator/models/umd/op_factory.py
++++ b/src/simopus/sdk/estimator/models/umd/op_factory.py
+@@ -39,6 +39,7 @@ from simopus.sdk.estimator.operations.compute.dsv4_attention import DSV4Attentio
+ from simopus.sdk.estimator.operations.compute.dsv4_moe import DSV4MoEModule
+ from simopus.sdk.estimator.operations.compute.segment.cost import DSV41DSparkSegment
+ from simopus.sdk.estimator.operations.compute.ffn_block import FFNBlock
++from simopus.sdk.estimator.operations.compute.native_module import NativeModule
+ from simopus.sdk.estimator.operations.compute.kimik3_latent_moe import (
+     Kimik3DecodeComponent,
+     Kimik3LatentMoEModule,
+@@ -601,6 +602,23 @@ OPERATION_ADAPTERS: Mapping[str, OperationAdapter] = _build_operation_adapter_re
+         ("kda_prefill_module", _query_kda_prefill_module),
+         ("kda_decode_module", _query_kda_decode_module),
+         ("ffn_block", _query_ffn_block),
++        *(
++            (
++                op,
++                (
++                    lambda database, node_id, shape, op=op: NativeModule(
++                        node_id, op=op, shape=shape
++                    ).query(database)
++                ),
++            )
++            for op in (
++                "gdn_prefill_module",
++                "gdn_decode_module",
++                "gated_gqa_prefill_module",
++                "gated_gqa_decode_module",
++                "ffn_module",
++            )
++        ),
+         ("fused_moe", _query_fused_moe),
+         (
+             "dsv41_dspark_segment_module",
+diff --git a/src/simopus/sdk/estimator/operations/compute/native_module.py b/src/simopus/sdk/estimator/operations/compute/native_module.py
+new file mode 100644
+index 0000000..aaf70d1
+--- /dev/null
++++ b/src/simopus/sdk/estimator/operations/compute/native_module.py
+@@ -0,0 +1,149 @@
++"""Measured native modules with exact categorical identity and bounded shape interpolation."""
++
++from __future__ import annotations
++
++from collections.abc import Mapping
++from typing import Any, ClassVar
++
++from simopus.sdk.perfdb.op_registry import spec_by_plan_op
++from simopus.sdk.estimator.operations.base import Operation
++from simopus.sdk.estimator.results.recorder import linear_axis
++from simopus.sdk.estimator.results.performance_result import PerformanceResult
++from simopus.sdk.estimator.operations.query import resolve_kernel_source
++from simopus.sdk.perfdb.row_schema import require_latency_ms, row_query_identity
++
++
++# Plan fields the model of a row determines, alone or together with the TP size of the row;
++# the rows of a model do not store them.
++_MODEL_DETERMINED = (
++    "architecture",
++    "hidden_size",
++    "num_heads",
++    "head_dim",
++    "num_value_heads",
++    "value_head_dim",
++    "conv_kernel_size",
++    "num_kv_heads",
++)
++
++
++def _linear(
++    values: Mapping[int, float],
++    x: int,
++    *,
++    name: str,
++    evidence: list[dict[str, object]],
++) -> float | None:
++    if x in values:
++        evidence.append(linear_axis(name, x, x, x, 0.0))
++        return values[x]
++    lower = max((v for v in values if v < x), default=None)
++    upper = min((v for v in values if v > x), default=None)
++    if lower is None or upper is None:
++        return None
++    evidence.append(linear_axis(name, x, lower, upper, (x - lower) / (upper - lower)))
++    return values[lower] + (values[upper] - values[lower]) * (x - lower) / (
++        upper - lower
++    )
++
++
++class NativeModule(Operation):
++    """Native GDN, gated GQA or dense FFN cost; never substitutes a mode or model."""
++
++    _data_cache: ClassVar[dict] = {}
++
++    def __init__(self, name: str, *, op: str, shape: Mapping[str, Any]):
++        super().__init__(name)
++        self.op, self.spec = op, spec_by_plan_op(op)
++        self.shape = self.spec.normalize_plan_shape(shape)
++
++    def query(self, database, **kwargs) -> PerformanceResult:
++        source = resolve_kernel_source(
++            database,
++            self.op,
++            self.shape.get("kernel_source"),
++            quant="bfloat16",
++            exec_mode=self.shape["exec_mode"],
++        )
++        # The operation reads its own rows: its spec names the row and the filter that
++        # selects them, and the rows of a model are those of its own model. A row does
++        # not repeat what its model determines; the requested shape names it.
++        model = self.shape.get("model_path")
++        fill = {
++            name: self.shape[name] for name in _MODEL_DETERMINED if name in self.shape
++        }
++        cache_key = (
++            self._cache_key(database),
++            self.op,
++            model,
++            tuple(sorted(fill.items())),
++        )
++        if cache_key not in self._data_cache:
++            self._data_cache[cache_key] = [
++                (row_query_identity(self.spec, row, fill=fill), require_latency_ms(row))
++                for row in (database.read_rows(self.op, model=model) or [])
++            ]
++        requested = {key: self.shape[key] for key in self.spec.query_key_fields}
++        axes = (
++            ("num_tokens",)
++            if self.op == "ffn_module"
++            else (
++                "batch_size",
++                "extend_len" if "extend_len" in requested else "prefix_len",
++            )
++        )
++        categorical = {k: v for k, v in requested.items() if k not in axes}
++        rows = [
++            (values, latency)
++            for values, latency in self._data_cache[cache_key]
++            if all(values.get(k) == v for k, v in categorical.items())
++        ]
++        exact = next((latency for values, latency in rows if values == requested), None)
++        latency = exact
++        interpolation: list[dict[str, object]] = []
++        if latency is None and len(axes) == 1:
++            latency = _linear(
++                {int(values[axes[0]]): ms for values, ms in rows},
++                int(requested[axes[0]]),
++                name=axes[0],
++                evidence=interpolation,
++            )
++        elif latency is None:
++            batches: dict[int, dict[int, float]] = {}
++            for values, ms in rows:
++                batches.setdefault(int(values[axes[0]]), {})[int(values[axes[1]])] = ms
++            sequence = {
++                batch: value
++                for batch, table in batches.items()
++                if (
++                    value := _linear(
++                        table,
++                        int(requested[axes[1]]),
++                        name=axes[1],
++                        evidence=interpolation,
++                    )
++                )
++                is not None
++            }
++            latency = _linear(
++                sequence, int(requested[axes[0]]), name=axes[0], evidence=interpolation
++            )
++        if latency is None:
++            raise database.perf_data_not_available(
++                self.op, f"no matching native module measurements covering {requested}"
++            )
++        resolution = "exact" if exact is not None else "interpolated"
++        return self._record_query(
++            PerformanceResult(latency, source="silicon"),
++            component=self.op,
++            requested_key=requested,
++            resolved_key=requested,
++            kernel_source=source,
++            exec_mode=str(self.shape["exec_mode"]),
++            resolution=resolution,
++            axes=tuple(interpolation),
++            row_metadata={
++                "measurement_scope": "one_rank_module",
++                "collectives": "separate",
++            },
++        )
+diff --git a/src/simopus/sdk/perfdb/schema/__init__.py b/src/simopus/sdk/perfdb/schema/__init__.py
+index c60cb21..5b2c9c6 100644
+--- a/src/simopus/sdk/perfdb/schema/__init__.py
++++ b/src/simopus/sdk/perfdb/schema/__init__.py
+@@ -42,6 +42,8 @@ from simopus.sdk.perfdb.schema.rows import (
+     Attn,
+     FfnBlock,
+     FusedMoe,
++    GatedGqaModule,
++    GdnModule,
+     Gemm,
+     KdaModule,
+     MlaExtend,
+@@ -72,6 +74,8 @@ __all__ = [
+     "DsparkSegmentPrefill",
+     "FfnBlock",
+     "FusedMoe",
++    "GatedGqaModule",
++    "GdnModule",
+     "Gemm",
+     "Gpu",
+     "KdaModule",
+diff --git a/src/simopus/sdk/perfdb/schema/rows.py b/src/simopus/sdk/perfdb/schema/rows.py
+index d057c9c..fb6acae 100644
+--- a/src/simopus/sdk/perfdb/schema/rows.py
++++ b/src/simopus/sdk/perfdb/schema/rows.py
+@@ -56,7 +56,7 @@ class FfnBlock(CollectionRow):
+     """The gate, up and down GEMMs of one dense FFN block, timed as one target."""
+ 
+     __row__ = "ffn_block"
+-    __collections__ = ("generic/ffn_block",)
++    __collections__ = ("generic/ffn_block", "qwen3.8-27b/ffn_module")
+ 
+     kernel_source: Mapped[str] = key(_KERNEL_SOURCE)
+     quant: Mapped[str] = key("weight quantization")
+@@ -274,12 +274,55 @@ class MoeModule(CollectionRow):
+     latency_ms: Mapped[float] = value()
+ 
+ 
++# ------------------------------------------ CollectionAdapter qwen3.8-27b: native dense-hybrid modules
++
++
++class GdnModule(CollectionRow):
++    """One forward of the Gated DeltaNet (linear attention) module on one rank."""
++
++    __row__ = "gdn_module"
++    __collections__ = (
++        "qwen3.8-27b/gdn_prefill_module",
++        "qwen3.8-27b/gdn_decode_module",
++    )
++
++    model_path: Mapped[str] = model()
++    exec_mode: Mapped[str] = key(_EXEC_MODE)
++    tp_size: Mapped[int] = key("tensor-parallel size the rank belongs to")
++    phase: Mapped[str] = key(_PHASE)
++    batch_size: Mapped[int] = key()
++    prefix_len: Mapped[int] = key(_PREFIX_LEN + "; 0 in a prefill row")
++    extend_len: Mapped[int] = key(_EXTEND_LEN)
++    latency_ms: Mapped[float] = value()
++
++
++class GatedGqaModule(CollectionRow):
++    """One forward of the gated grouped-query attention module on one rank."""
++
++    __row__ = "gated_gqa_module"
++    __collections__ = (
++        "qwen3.8-27b/gated_gqa_prefill_module",
++        "qwen3.8-27b/gated_gqa_decode_module",
++    )
++
++    model_path: Mapped[str] = model()
++    exec_mode: Mapped[str] = key(_EXEC_MODE)
++    tp_size: Mapped[int] = key("tensor-parallel size the rank belongs to")
++    phase: Mapped[str] = key(_PHASE)
++    batch_size: Mapped[int] = key()
++    prefix_len: Mapped[int] = key(_PREFIX_LEN + "; 0 in a prefill row")
++    extend_len: Mapped[int] = key(_EXTEND_LEN)
++    latency_ms: Mapped[float] = value()
++
++
+ __all__ = [
+     "UNRECORDED",
+     "Allreduce",
+     "Attn",
+     "FfnBlock",
+     "FusedMoe",
++    "GatedGqaModule",
++    "GdnModule",
+     "Gemm",
+     "KdaModule",
+     "MlaExtend",
+diff --git a/src/simopus/sdk/perfdb/schema/schema.sql b/src/simopus/sdk/perfdb/schema/schema.sql
+index d88a1f0..3f70b27 100644
+--- a/src/simopus/sdk/perfdb/schema/schema.sql
++++ b/src/simopus/sdk/perfdb/schema/schema.sql
+@@ -1,9 +1,9 @@
+--- SimOpus PerfDB, schema version 23. Generated from the declarations in
++-- SimOpus PerfDB, schema version 24. Generated from the declarations in
+ -- simopus.sdk.perfdb.schema; do not edit. Regenerate with
+ --   python -m simopus.sdk.perfdb.schema.ddl
+ -- Requires SQLite >= 3.37 (STRICT tables) with the JSON functions.
+ PRAGMA application_id = 1397312848;
+-PRAGMA user_version = 23;
++PRAGMA user_version = 24;
+ 
+ -- ===== tables
+ 
+@@ -319,6 +319,36 @@ CREATE TABLE dspark_run (
+ )
+  STRICT;
+ 
++CREATE TABLE gated_gqa_module (
++	run_id INTEGER NOT NULL, 
++	exec_mode TEXT NOT NULL, 
++	tp_size INTEGER NOT NULL, 
++	phase TEXT NOT NULL, 
++	batch_size INTEGER NOT NULL, 
++	prefix_len INTEGER NOT NULL, 
++	extend_len INTEGER NOT NULL, 
++	latency_ms REAL NOT NULL CHECK (latency_ms >= 0), 
++	PRIMARY KEY (run_id, exec_mode, tp_size, phase, batch_size, prefix_len, extend_len), 
++	FOREIGN KEY(run_id) REFERENCES run_model (run_id)
++)
++ WITHOUT ROWID,
++ STRICT;
++
++CREATE TABLE gdn_module (
++	run_id INTEGER NOT NULL, 
++	exec_mode TEXT NOT NULL, 
++	tp_size INTEGER NOT NULL, 
++	phase TEXT NOT NULL, 
++	batch_size INTEGER NOT NULL, 
++	prefix_len INTEGER NOT NULL, 
++	extend_len INTEGER NOT NULL, 
++	latency_ms REAL NOT NULL CHECK (latency_ms >= 0), 
++	PRIMARY KEY (run_id, exec_mode, tp_size, phase, batch_size, prefix_len, extend_len), 
++	FOREIGN KEY(run_id) REFERENCES run_model (run_id)
++)
++ WITHOUT ROWID,
++ STRICT;
++
+ CREATE TABLE kda_module (
+ 	run_id INTEGER NOT NULL, 
+ 	exec_mode TEXT NOT NULL, 
+@@ -691,6 +721,28 @@ BEGIN
+   INSERT INTO moe_module (run_id, exec_mode, moe_tp_size, moe_ep_size, phase, distribution, num_tokens, latency_ms) VALUES (NEW.run_id, NEW.exec_mode, NEW.moe_tp_size, NEW.moe_ep_size, NEW.phase, NEW.distribution, NEW.num_tokens, NEW.latency_ms);
+ END;
+ 
++CREATE VIEW collection_gdn_module AS
++SELECT t.run_id, m.model_path, t.exec_mode, t.tp_size, t.phase, t.batch_size, t.prefix_len, t.extend_len, t.latency_ms
++FROM gdn_module t JOIN run_model m USING (run_id);
++
++CREATE TRIGGER collection_gdn_module_insert INSTEAD OF INSERT ON collection_gdn_module
++BEGIN
++  INSERT INTO run_model (run_id, model_path) SELECT NEW.run_id, NEW.model_path WHERE NOT EXISTS (SELECT 1 FROM run_model WHERE run_id = NEW.run_id);
++  SELECT RAISE(ABORT, 'collection_gdn_module: model differs within one run') WHERE NOT EXISTS (SELECT 1 FROM run_model WHERE run_id IS NEW.run_id AND model_path IS NEW.model_path);
++  INSERT INTO gdn_module (run_id, exec_mode, tp_size, phase, batch_size, prefix_len, extend_len, latency_ms) VALUES (NEW.run_id, NEW.exec_mode, NEW.tp_size, NEW.phase, NEW.batch_size, NEW.prefix_len, NEW.extend_len, NEW.latency_ms);
++END;
++
++CREATE VIEW collection_gated_gqa_module AS
++SELECT t.run_id, m.model_path, t.exec_mode, t.tp_size, t.phase, t.batch_size, t.prefix_len, t.extend_len, t.latency_ms
++FROM gated_gqa_module t JOIN run_model m USING (run_id);
++
++CREATE TRIGGER collection_gated_gqa_module_insert INSTEAD OF INSERT ON collection_gated_gqa_module
++BEGIN
++  INSERT INTO run_model (run_id, model_path) SELECT NEW.run_id, NEW.model_path WHERE NOT EXISTS (SELECT 1 FROM run_model WHERE run_id = NEW.run_id);
++  SELECT RAISE(ABORT, 'collection_gated_gqa_module: model differs within one run') WHERE NOT EXISTS (SELECT 1 FROM run_model WHERE run_id IS NEW.run_id AND model_path IS NEW.model_path);
++  INSERT INTO gated_gqa_module (run_id, exec_mode, tp_size, phase, batch_size, prefix_len, extend_len, latency_ms) VALUES (NEW.run_id, NEW.exec_mode, NEW.tp_size, NEW.phase, NEW.batch_size, NEW.prefix_len, NEW.extend_len, NEW.latency_ms);
++END;
++
+ CREATE VIEW collection_mla_ragged_extend AS
+ SELECT t.run_id, m.model_path, t.point, t.kernel_source, t.kv_cache_dtype, t.exec_mode,
+        t.num_heads, t.forward_mode,
+diff --git a/src/simopus/sdk/perfdb/schema/types.py b/src/simopus/sdk/perfdb/schema/types.py
+index f366ff6..b6a73e4 100644
+--- a/src/simopus/sdk/perfdb/schema/types.py
++++ b/src/simopus/sdk/perfdb/schema/types.py
+@@ -22,7 +22,7 @@ from sqlalchemy import REAL, Integer, MetaData, Text
+ from sqlalchemy.orm import DeclarativeBase
+ from sqlalchemy.types import TypeDecorator
+ 
+-SCHEMA_VERSION = 23
++SCHEMA_VERSION = 24
+ APPLICATION_ID = 0x53494D50  # "SIMP"
+ MIN_SQLITE = (3, 37, 0)  # STRICT tables
+ 

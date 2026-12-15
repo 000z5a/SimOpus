@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SimOpus: from setup to Pareto plots</title>
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../site-footer.css">
+<script defer src="../site-footer.js" data-standalone></script>
+<style>
+:root{color-scheme:light;--bg:#f6f5f2;--fg:#28251f;--muted:#625b50;--line:#d6d0c6;--accent:#8b5100;--raised:#ebe6dc}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0c0d0f;--fg:#ece8e1;--muted:#a8a49d;--line:#42413f;--accent:#f7b041;--raised:#241e14}
+*{box-sizing:border-box}body{display:flow-root;margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 "DM Sans Variable","DM Sans",system-ui,sans-serif}
+a{color:var(--accent)}a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+video,.watch img{display:block;width:100%;aspect-ratio:16/9;background:#0c0d0f;border:1px solid var(--line);border-radius:12px}
+[hidden]{display:none}
+nav{display:flex;gap:6px;overflow-x:auto;padding:4px;margin:8px 0 0}nav a{flex:1 0 auto;white-space:nowrap;color:var(--fg);font-size:14px;text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:7px 11px}nav a span{display:block;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}nav a:hover{background:var(--raised);border-color:var(--accent)}
+p:empty{margin:0}p{margin:8px 0;color:var(--muted);font-size:14px}
+</style>
+<video controls playsinline preload="metadata" poster="walkthrough-poster.svg" aria-label="SimOpus: from setup to Pareto plots" src="https://amdcloud-my.sharepoint.com/personal/jxing_amd_com/Documents/Works/SimOpus/simopus-setup-to-pareto-20261202.mp4">
+  <track kind="subtitles" src="walkthrough.en.vtt" srclang="en" label="English">
+  <track kind="subtitles" src="walkthrough.zh-CN.vtt" srclang="zh-CN" label="简体中文">
+</video>
+<a class="watch" href="https://amdcloud-my.sharepoint.com/:v:/g/personal/jxing_amd_com/IQD-GjzabJQ7R7NyWhmeErrpAavqI99CkOPp3w2i5yqBHFE" hidden target="_blank" rel="noopener">
+  <img src="walkthrough-poster.svg" alt="Watch From setup to Pareto plots in SharePoint">
+</a>
+<p>The Simulator chapter uses the earlier image and <code>simulator --fixed</code>. <a href="../examples/simulator/pareto-scan" target="_top">Run the current five-point tutorial with <code>simopus simulator --run</code>.</a></p>
+<nav aria-label="Video chapters">
+  <a data-time="0" target="_blank" rel="noopener"><span>00:00</span> Estimator</a>
+  <a data-time="252.208" target="_blank" rel="noopener"><span>04:12</span> Estimator results</a>
+  <a data-time="268.208" target="_blank" rel="noopener"><span>04:28</span> Simulator</a>
+  <a data-time="293.667" target="_blank" rel="noopener"><span>04:54</span> Five configurations</a>
+  <a data-time="371.167" target="_blank" rel="noopener"><span>06:11</span> Serving results</a>
+</nav>
+<p role="status" id="status"></p>
+<script>
+const theme=()=>{
+  let dark=matchMedia('(prefers-color-scheme: dark)').matches;
+  try{if(frameElement)dark=parent.document.documentElement.classList.contains('dark')}catch{}
+  document.documentElement.dataset.theme=dark?'dark':'light';
+};
+theme();
+try{if(frameElement)new MutationObserver(theme).observe(parent.document.documentElement,{attributes:true,attributeFilter:['class']})}catch{}
+const fit=()=>{
+  try{if(frameElement)frameElement.style.height=`${Math.ceil(document.body.getBoundingClientRect().height)}px`}catch{}
+};
+new ResizeObserver(fit).observe(document.body);
+addEventListener('load',fit);
+const video = document.querySelector('video');
+const cover = document.querySelector('.watch');
+const status = document.getElementById('status');
+const recording = cover.href;
+function chapterUrl(seconds) {
+  const url = new URL(recording);
+  if (seconds > 0) {
+    url.searchParams.set('nav', btoa(JSON.stringify({playbackOptions: {startTimeInSeconds: seconds}})));
+  }
+  return url.href;
+}
+let start = 0;
+function selectTime(seconds) {
+  start = seconds;
+  cover.href = chapterUrl(seconds);
+  if (video.readyState >= HTMLMediaElement.HAVE_METADATA) {
+    const time = Math.min(seconds, video.duration);
+    if (video.currentTime !== time) video.currentTime = time;
+  }
+}
+try {
+  const requested = Number(new URLSearchParams(parent.location.search).get('start'));
+  if (Number.isFinite(requested) && requested > 0) start = requested;
+} catch {}
+selectTime(start);
+video.addEventListener('loadedmetadata', () => selectTime(start), {once: true});
+function showExternalPlayer() {
+  video.hidden = true;
+  cover.hidden = false;
+  status.textContent = 'Select the cover to watch in SharePoint.';
+}
+video.addEventListener('error', showExternalPlayer);
+if (video.error) showExternalPlayer();
+for (const chapter of document.querySelectorAll('a[data-time]')) {
+  const seconds = Number(chapter.dataset.time);
+  chapter.href = chapterUrl(seconds);
+  chapter.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || video.error) return;
+    event.preventDefault();
+    selectTime(seconds);
+    video.play().catch(error => {
+      if (error.name === 'NotAllowedError') status.textContent = 'Press Play to continue. ';
+    });
+  });
+}
+video.addEventListener('playing', () => { status.textContent = ''; });
+</script>
+</html>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 530" width="1080" height="530" role="img" aria-labelledby="title description">
+<title id="title">PerfDB: Collection rows in, Prediction rows out</title><desc id="description">A Collection reduces what it collected to row objects. They are inserted through collection views, whose triggers split them into normalized tables. A prediction reads the rows of the completed runs it names, the latest of them answering for a point, and looks up and interpolates in its own code.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 L7 4 L1 7" fill="none" stroke="#7a766f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<style>
+text{font-family:"DM Sans","Segoe UI",Arial,sans-serif;fill:#ece8e1}
+.figure-title{font-size:26px;font-weight:650;letter-spacing:-.5px}.subtitle{font-size:16px;fill:#a8a49d}
+.panel{fill:#131416;stroke:#373735;stroke-width:1}.eyebrow{font-size:14px;font-weight:650;letter-spacing:1.3px;fill:#a8a49d}
+.edge{stroke:#7a766f;stroke-width:1.6;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.card rect{fill:#1a1c1f;stroke:#373735;stroke-width:1.2}.card.blue rect{fill:#2c1d20;stroke:#ff4b4f}.card.amber rect{fill:#29231a;stroke:#f7b041}
+.card-title{font-size:18px;font-weight:600}.detail{font-size:16px;fill:#a8a49d}.label{font-size:14px;fill:#a8a49d}
+</style>
+<rect width="1080" height="530" rx="16" fill="#0c0d0f"/>
+<text x="36" y="43" class="figure-title" text-anchor="start">Collection rows in. Prediction rows out.</text>
+<rect class="panel" x="32" y="108" width="1016" height="160" rx="14"/><text x="56" y="137" class="eyebrow" text-anchor="start">WRITE · COLLECTOR TO PERFDB</text>
+<rect class="panel" x="32" y="320" width="1016" height="160" rx="14"/><text x="56" y="349" class="eyebrow" text-anchor="start">READ · PERFDB TO ESTIMATOR</text>
+<path class="edge" d="M236 204 H268" marker-end="url(#arrow)"/>
+<path class="edge" d="M498 204 H530" marker-end="url(#arrow)"/>
+<path class="edge" d="M760 204 H792" marker-end="url(#arrow)"/>
+<path class="edge" d="M908 244 V376" marker-end="url(#arrow)"/>
+<path class="edge" d="M792 416 H710" marker-end="url(#arrow)"/>
+<path class="edge" d="M420 416 H336" marker-end="url(#arrow)"/>
+<g class="card neutral"><rect x="56" y="164" width="180" height="80" rx="10"/><text x="146" y="193" class="card-title" text-anchor="middle">UMD CollectPlan</text><text x="146" y="215" class="detail" text-anchor="middle">Required model work</text></g>
+<g class="card amber"><rect x="268" y="164" width="230" height="80" rx="10"/><text x="383" y="193" class="card-title" text-anchor="middle">Collector</text><text x="383" y="215" class="detail" text-anchor="middle">Row objects per Collection</text></g>
+<g class="card amber"><rect x="530" y="164" width="230" height="80" rx="10"/><text x="645" y="193" class="card-title" text-anchor="middle">collection_&lt;row> views</text><text x="645" y="215" class="detail" text-anchor="middle">Triggers normalize a row</text></g>
+<g class="card amber"><rect x="792" y="164" width="232" height="80" rx="10"/><text x="908" y="193" class="card-title" text-anchor="middle">perfdb.sqlite</text><text x="908" y="215" class="detail" text-anchor="middle">Runs · rows · calibration</text></g>
+<g class="card blue"><rect x="792" y="376" width="232" height="80" rx="10"/><text x="908" y="405" class="card-title" text-anchor="middle">Named runs</text><text x="908" y="427" class="detail" text-anchor="middle">Completed runs only</text><text x="908" y="445" class="detail" text-anchor="middle">Latest run per point</text></g>
+<g class="card blue"><rect x="420" y="376" width="290" height="80" rx="10"/><text x="565" y="405" class="card-title" text-anchor="middle">Prediction operation query</text><text x="565" y="427" class="detail" text-anchor="middle">Lookup · interpolation · evidence</text></g>
+<g class="card blue"><rect x="56" y="376" width="280" height="80" rx="10"/><text x="196" y="405" class="card-title" text-anchor="middle">Cost + provenance</text><text x="196" y="427" class="detail" text-anchor="middle">Measured source retained</text></g>
+<text x="540" y="512" class="detail" text-anchor="middle">A new collect invocation adds runs; the rows of earlier runs stay as they are.</text>
+</svg>

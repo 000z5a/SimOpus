@@ -1,0 +1,25 @@
+model: Qwen/Qwen3.8-27B
+model_revision: 1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0
+gpu: mi355x
+framework: sglang
+framework_version: 0.5.22
+capability: mi355x_sglang_framework
+precision:
+  weights: bfloat16
+  compute: bfloat16
+  kv_cache: bfloat16
+  recurrent_state: float32
+execution:
+  prefill: eager
+  decode: cuda_graph
+workload:
+  input_lengths:
+  - 2048
+  output_lengths:
+  - 512
+  concurrency:
+  - 2
+deployments:
+- mode: aggregate
+  tp: 1
+prefill_token_budget: 16384

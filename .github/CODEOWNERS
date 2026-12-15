@@ -1,0 +1,16 @@
+# Default maintainer for the CLI, SDK and other paths.
+* @Jeff010101
+
+# Model estimation and accuracy
+/src/simopus/sdk/estimator/ @Jeff010101 @charxwu
+
+# Collection and performance data
+/src/simopus/sdk/collector/ @Jeff010101 @yucshen
+/src/simopus/sdk/perfdb/ @Jeff010101 @yucshen
+
+# Repository automation and images
+/.github/ @Jeff010101 @yucshen
+/docker/ @Jeff010101 @yucshen
+
+# Documentation
+/docs/ @Jeff010101 @billishyahao

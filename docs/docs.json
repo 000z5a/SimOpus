@@ -1,0 +1,234 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "aspen",
+  "name": "SimOpus Documentation",
+  "description": "Model, predict and simulate LLM system performance, especially for agentic applications.",
+  "colors": {
+    "primary": "#b86e00",
+    "light": "#f7b041",
+    "dark": "#b86e00"
+  },
+  "background": {
+    "color": {
+      "dark": "#0c0d0f",
+      "light": "#f6f5f2"
+    }
+  },
+  "fonts": {
+    "heading": {
+      "family": "DM Sans",
+      "weight": 600
+    },
+    "body": {
+      "family": "DM Sans",
+      "weight": 400
+    }
+  },
+  "logo": {
+    "light": "/assets/logo-light.png",
+    "dark": "/assets/logo-dark.png"
+  },
+  "favicon": "/assets/favicon.png",
+  "contextual": {
+    "options": [
+      "copy",
+      "view"
+    ]
+  },
+  "search": {
+    "prompt": "Search SimOpus docs"
+  },
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Overview",
+        "groups": [
+          {
+            "group": "Start here",
+            "pages": [
+              "index"
+            ]
+          },
+          {
+            "group": "Project direction",
+            "pages": [
+              "roadmap/product-direction",
+              "roadmap/index"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Guides",
+        "groups": [
+          {
+            "group": "Start here",
+            "pages": [
+              "user/index"
+            ]
+          },
+          {
+            "group": "Built-in Estimator",
+            "pages": [
+              "user/built-in-estimator-setup",
+              "user/built-in-estimator-guide",
+              "user/built-in-estimator-support"
+            ]
+          },
+          {
+            "group": "Framework Simulator",
+            "pages": [
+              "user/sglang-simulator-setup",
+              "user/sglang-simulator-guide",
+              "user/sglang-simulator-support"
+            ]
+          },
+          {
+            "group": "Collector",
+            "pages": [
+              "user/collector-guide"
+            ]
+          },
+          {
+            "group": "Reference",
+            "pages": [
+              "user/concepts",
+              "user/results",
+              "user/reference/cli",
+              "user/reference/api",
+              "user/reference/collect-jobs",
+              "user/sglang-simulator-cli",
+              "developer/reference/simulation-metrics",
+              "user/troubleshooting"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Architecture",
+        "groups": [
+          {
+            "group": "System design",
+            "pages": [
+              "developer/architecture/overview"
+            ]
+          },
+          {
+            "group": "Components",
+            "pages": [
+              "developer/architecture/umd",
+              "developer/architecture/collector",
+              "developer/architecture/perfdb"
+            ]
+          },
+          {
+            "group": "Execution models",
+            "pages": [
+              "developer/architecture/sglang-simulator-integration",
+              "developer/architecture/resource-model"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Examples",
+        "groups": [
+          {
+            "group": "First steps",
+            "pages": [
+              "examples/index",
+              "examples/estimator/first-prediction/index",
+              "examples/simulator/first-simulation/index"
+            ]
+          },
+          {
+            "group": "Continue",
+            "pages": [
+              {
+                "group": "Built-in Estimator",
+                "pages": [
+                  "examples/estimator/batch-and-length/index",
+                  "examples/estimator/pareto-scan/index",
+                  "examples/estimator/static-modes/index",
+                  "examples/estimator/pd-placement/index",
+                  "examples/estimator/prefix-and-chunking/index",
+                  "examples/estimator/memory-budget/index"
+                ],
+                "expanded": false
+              },
+              {
+                "group": "Framework Simulator",
+                "pages": [
+                  "examples/simulator/pareto-scan/index",
+                  "examples/simulator/deployment-study/index",
+                  "examples/simulator/fixed-comparison/index",
+                  "examples/simulator/agentx-replay/index"
+                ],
+                "expanded": false
+              },
+              {
+                "group": "Results and data",
+                "pages": [
+                  "examples/estimator/read-results/index",
+                  "examples/estimator/unsupported-inputs/index",
+                  "examples/estimator/export-results/index"
+                ],
+                "expanded": false
+              },
+              {
+                "group": "Collect and extend",
+                "pages": [
+                  "examples/collector/index",
+                  "examples/collector/missing-data/index",
+                  "examples/collector/kimi-k3-tp8/index",
+                  "examples/estimator/model-description/index"
+                ],
+                "expanded": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Contribute",
+        "groups": [
+          {
+            "group": "Development",
+            "pages": [
+              "developer/sdk",
+              "developer/design-rules"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Blog",
+        "hidden": true,
+        "groups": [
+          {
+            "group": "Articles",
+            "pages": [
+              "blog/index",
+              "blog/introducing-simopus"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Documentation map",
+        "hidden": true,
+        "groups": [
+          {
+            "group": "Repository index",
+            "pages": [
+              "overview"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "footer": {
+    "socials": {}
+  }
+}

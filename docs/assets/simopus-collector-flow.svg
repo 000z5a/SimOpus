@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 608" width="1080" height="608" role="img" aria-labelledby="title description">
+<title id="title">Collector: one job, one new run per part of its plan</title><desc id="description">The CLI routes the work of a job to the Collections of its collection adapters, registers one run for every part of its plan (the entries of one model, the operations collected without a model) and stores GPU checks with the run. For every Collection of a run a worker starts its task, executes its passes over the run points, reduces what it collected to rows and stores them in the run. The CLI closes the run; prediction reads completed runs only.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 L7 4 L1 7" fill="none" stroke="#86817a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<style>
+text{font-family:"DM Sans","Segoe UI",Arial,sans-serif;fill:#1b1916}
+.figure-title{font-size:26px;font-weight:650;letter-spacing:-.5px}.subtitle{font-size:16px;fill:#5d5952}
+.panel{fill:#efede8;stroke:#d9d5ce;stroke-width:1}.eyebrow{font-size:14px;font-weight:650;letter-spacing:1.3px;fill:#5d5952}
+.edge{stroke:#86817a;stroke-width:1.6;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.card rect{fill:#ffffff;stroke:#d9d5ce;stroke-width:1.2}.card.blue rect{fill:#fae7e7;stroke:#d7191f}.card.amber rect{fill:#fff2de;stroke:#b86e00}
+.card-title{font-size:18px;font-weight:600}.detail{font-size:16px;fill:#5d5952}.label{font-size:14px;fill:#5d5952}
+</style>
+<rect width="1080" height="608" rx="16" fill="#f6f5f2"/>
+<text x="36" y="43" class="figure-title" text-anchor="start">One collect job. One new run per model.</text>
+<rect class="panel" x="32" y="92" width="1016" height="120" rx="14"/><text x="56" y="121" class="eyebrow" text-anchor="start">01 · START RUN</text>
+<rect class="panel" x="32" y="252" width="1016" height="120" rx="14"/><text x="56" y="281" class="eyebrow" text-anchor="start">02 · COLLECT</text>
+<rect class="panel" x="32" y="412" width="1016" height="120" rx="14"/><text x="56" y="441" class="eyebrow" text-anchor="start">03 · CLOSE RUN</text>
+<text x="56" y="154" class="detail" text-anchor="start">CLI Collector</text>
+<text x="56" y="314" class="detail" text-anchor="start">Worker per Collection</text>
+<text x="56" y="474" class="detail" text-anchor="start">CLI Collector</text>
+<path class="edge" d="M430 154 H480" marker-end="url(#arrow)"/>
+<path class="edge" d="M720 154 H770" marker-end="url(#arrow)"/>
+<path class="edge" d="M890 192 V232 H360 V276" marker-end="url(#arrow)"/>
+<path class="edge" d="M470 314 H530" marker-end="url(#arrow)"/>
+<path class="edge" d="M760 314 H820" marker-end="url(#arrow)"/>
+<path class="edge" d="M915 352 V392 H360 V436" marker-end="url(#arrow)"/>
+<path class="edge" d="M470 474 H530" marker-end="url(#arrow)"/>
+<path class="edge" d="M760 474 H820" marker-end="url(#arrow)"/>
+<g class="card neutral"><rect x="250" y="116" width="180" height="76" rx="10"/><text x="340" y="145" class="card-title" text-anchor="middle">Job work</text><text x="340" y="167" class="detail" text-anchor="middle">Plan or run points</text></g>
+<g class="card neutral"><rect x="480" y="116" width="240" height="76" rx="10"/><text x="600" y="145" class="card-title" text-anchor="middle">Route to Collections</text><text x="600" y="167" class="detail" text-anchor="middle">Task · timer · regions</text></g>
+<g class="card neutral"><rect x="770" y="116" width="240" height="76" rx="10"/><text x="890" y="145" class="card-title" text-anchor="middle">Register run</text><text x="890" y="167" class="detail" text-anchor="middle">Invocation · model · GPU</text></g>
+<g class="card amber"><rect x="250" y="276" width="220" height="76" rx="10"/><text x="360" y="305" class="card-title" text-anchor="middle">Start the task</text><text x="360" y="327" class="detail" text-anchor="middle">Marks delivered to target</text></g>
+<g class="card amber"><rect x="530" y="276" width="230" height="76" rx="10"/><text x="645" y="305" class="card-title" text-anchor="middle">Execute the passes</text><text x="645" y="327" class="detail" text-anchor="middle">Regions and observations</text></g>
+<g class="card amber"><rect x="820" y="276" width="190" height="76" rx="10"/><text x="915" y="305" class="card-title" text-anchor="middle">Reduce and store</text><text x="915" y="327" class="detail" text-anchor="middle">Rows · calibration entries</text></g>
+<g class="card neutral"><rect x="250" y="436" width="220" height="76" rx="10"/><text x="360" y="465" class="card-title" text-anchor="middle">GPU check</text><text x="360" y="487" class="detail" text-anchor="middle">Device state in the run</text></g>
+<g class="card blue"><rect x="530" y="436" width="230" height="76" rx="10"/><text x="645" y="465" class="card-title" text-anchor="middle">End run</text><text x="645" y="487" class="detail" text-anchor="middle">completed or failed</text></g>
+<g class="card blue"><rect x="820" y="436" width="190" height="76" rx="10"/><text x="915" y="465" class="card-title" text-anchor="middle">Reader visibility</text><text x="915" y="487" class="detail" text-anchor="middle">Completed runs only</text></g>
+<text x="540" y="581" class="detail" text-anchor="middle">Existing PerfDB · every collect invocation adds runs · rows go in through collection views</text>
+</svg>

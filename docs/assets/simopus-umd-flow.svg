@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 710" width="1080" height="710" role="img" aria-labelledby="title description">
+<title id="title">UMD: shared model work for collection and estimation</title><desc id="description">Pinned model geometry produces one UMD. An authored grid produces CollectPlan measurements, while a runtime point binds and composes compatible costs on CPU.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 L7 4 L1 7" fill="none" stroke="#86817a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<style>
+text{font-family:"DM Sans","Segoe UI",Arial,sans-serif;fill:#1b1916}
+.figure-title{font-size:26px;font-weight:650;letter-spacing:-.5px}.subtitle{font-size:16px;fill:#5d5952}
+.panel{fill:#efede8;stroke:#d9d5ce;stroke-width:1}.eyebrow{font-size:14px;font-weight:650;letter-spacing:1.3px;fill:#5d5952}
+.edge{stroke:#86817a;stroke-width:1.6;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.card rect{fill:#ffffff;stroke:#d9d5ce;stroke-width:1.2}.card.blue rect{fill:#fae7e7;stroke:#d7191f}.card.amber rect{fill:#fff2de;stroke:#b86e00}
+.card-title{font-size:18px;font-weight:600}.detail{font-size:16px;fill:#5d5952}.label{font-size:14px;fill:#5d5952}
+</style>
+<rect width="1080" height="710" rx="16" fill="#f6f5f2"/>
+<text x="36" y="43" class="figure-title" text-anchor="start">One model description. Two execution paths.</text>
+<text x="36" y="70" class="subtitle" text-anchor="start">Shared operation identities, shapes and composition</text>
+<rect class="panel" x="32" y="280" width="480" height="372" rx="14"/><text x="56" y="309" class="eyebrow" text-anchor="start">GPU COLLECTION</text>
+<rect class="panel" x="558" y="280" width="490" height="372" rx="14"/><text x="582" y="309" class="eyebrow" text-anchor="start">CPU ESTIMATION</text>
+<path class="edge" d="M286 168 H416" marker-end="url(#arrow)"/>
+<path class="edge" d="M540 208 V244 H286 V344" marker-end="url(#arrow)"/>
+<path class="edge" d="M540 244 H814 V344" marker-end="url(#arrow)"/>
+<path class="edge" d="M914 208 V344" marker-end="url(#arrow)"/>
+<path class="edge" d="M286 424 V444" marker-end="url(#arrow)"/>
+<path class="edge" d="M286 524 V544" marker-end="url(#arrow)"/>
+<path class="edge" d="M814 424 V444" marker-end="url(#arrow)"/>
+<path class="edge" d="M814 524 V544" marker-end="url(#arrow)"/>
+<path class="edge" d="M406 584 H540 V384 H694" marker-end="url(#arrow)"/>
+<text x="612" y="370" class="label" text-anchor="middle">measured costs</text>
+<g class="card neutral"><rect x="56" y="128" width="230" height="80" rx="10"/><text x="171" y="157" class="card-title" text-anchor="middle">Pinned model config</text><text x="171" y="179" class="detail" text-anchor="middle">Geometry · family</text></g>
+<g class="card blue"><rect x="416" y="128" width="248" height="80" rx="10"/><text x="540" y="157" class="card-title" text-anchor="middle">Unified Model Description</text><text x="540" y="179" class="detail" text-anchor="middle">Graph · shapes · composition</text></g>
+<g class="card neutral"><rect x="794" y="128" width="240" height="80" rx="10"/><text x="914" y="157" class="card-title" text-anchor="middle">Runtime configuration</text><text x="914" y="179" class="detail" text-anchor="middle">Workload · placement · phase</text></g>
+<g class="card amber"><rect x="166" y="344" width="240" height="80" rx="10"/><text x="286" y="373" class="card-title" text-anchor="middle">CollectPlan</text><text x="286" y="395" class="detail" text-anchor="middle">Authored grid · platform</text></g>
+<g class="card amber"><rect x="166" y="444" width="240" height="80" rx="10"/><text x="286" y="473" class="card-title" text-anchor="middle">Collector</text><text x="286" y="495" class="detail" text-anchor="middle">Collect measurement rows</text></g>
+<g class="card amber"><rect x="166" y="544" width="240" height="80" rx="10"/><text x="286" y="573" class="card-title" text-anchor="middle">PerfDB</text><text x="286" y="595" class="detail" text-anchor="middle">Compatible measured costs</text></g>
+<g class="card blue"><rect x="694" y="344" width="240" height="80" rx="10"/><text x="814" y="373" class="card-title" text-anchor="middle">Bind and query</text><text x="814" y="395" class="detail" text-anchor="middle">One explicit runtime point</text></g>
+<g class="card blue"><rect x="694" y="444" width="240" height="80" rx="10"/><text x="814" y="473" class="card-title" text-anchor="middle">Compose forward costs</text><text x="814" y="495" class="detail" text-anchor="middle">Phase and component costs</text></g>
+<g class="card blue"><rect x="694" y="544" width="240" height="80" rx="10"/><text x="814" y="573" class="card-title" text-anchor="middle">Estimation results</text><text x="814" y="595" class="detail" text-anchor="middle">Latency · throughput</text><text x="814" y="613" class="detail" text-anchor="middle">Sources · component costs</text></g>
+<text x="540" y="688" class="detail" text-anchor="middle">UMD describes work; Collector times it; Estimator composes its costs.</text>
+</svg>

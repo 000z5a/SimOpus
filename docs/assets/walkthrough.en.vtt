@@ -1,0 +1,136 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:07.000
+Two CPU workflows: Kimi-K3 estimation and V4.1-Flash serving simulation.
+
+00:00:07.000 --> 00:00:10.792
+Prerequisites: Git, Git LFS, GitHub CLI/SSH access, Docker/BuildKit and Python 3 for plotting.
+
+00:00:10.792 --> 00:00:15.125
+Prerequisites: Git, Git LFS, GitHub CLI/SSH access, Docker/BuildKit and Python 3 for plotting.
+
+00:00:15.125 --> 00:00:18.625
+Download a fresh main checkout. Credentials remain on the desktop.
+
+00:00:18.625 --> 00:00:53.500
+Download a fresh main checkout. Credentials remain on the desktop.
+
+00:00:53.500 --> 00:00:56.917
+Download a fresh main checkout. Credentials remain on the desktop.
+
+00:00:56.917 --> 00:01:00.417
+Download a fresh main checkout. Credentials remain on the desktop.
+
+00:01:00.417 --> 00:01:03.917
+Download a fresh main checkout. Credentials remain on the desktop.
+
+00:01:03.917 --> 00:01:09.583
+Git LFS downloads the SQLite PerfDB; the same downloaded file enters the image.
+
+00:01:09.583 --> 00:01:19.333
+Git LFS downloads the SQLite PerfDB; the same downloaded file enters the image.
+
+00:01:19.333 --> 00:01:22.917
+Git LFS downloads the SQLite PerfDB; the same downloaded file enters the image.
+
+00:01:22.917 --> 00:01:26.417
+Transfer only the downloaded source and SQLite data to an empty Linux directory.
+
+00:01:26.417 --> 00:01:35.958
+Transfer only the downloaded source and SQLite data to an empty Linux directory.
+
+00:01:35.958 --> 00:01:42.500
+Transfer only the downloaded source and SQLite data to an empty Linux directory.
+
+00:01:42.500 --> 00:01:51.417
+Transfer only the downloaded source and SQLite data to an empty Linux directory.
+
+00:01:51.417 --> 00:01:54.917
+Prerequisites: Git, Git LFS, GitHub CLI/SSH access, Docker/BuildKit and Python 3 for plotting.
+
+00:01:54.917 --> 00:01:58.417
+Prerequisites: Git, Git LFS, GitHub CLI/SSH access, Docker/BuildKit and Python 3 for plotting.
+
+00:01:58.417 --> 00:02:01.917
+Transfer only the downloaded source and SQLite data to an empty Linux directory.
+
+00:02:01.917 --> 00:02:05.292
+Transfer only the downloaded source and SQLite data to an empty Linux directory.
+
+00:02:05.292 --> 00:02:08.750
+Git LFS downloads the SQLite PerfDB; the same downloaded file enters the image.
+
+00:02:08.750 --> 00:02:24.583
+Build one CPU image for estimation and serving simulation. Normal Docker caches may be reused.
+
+00:02:24.583 --> 00:02:32.292
+Extra prompt options only record command status; use the plain docker run from the setup guide.
+
+00:02:32.292 --> 00:02:40.333
+The installed version identifies the SimOpus source packaged in this image.
+
+00:02:40.333 --> 00:02:52.958
+Kimi-K3, MI355X, SGLang 0.5.19, TP8/EP1 and workload lengths are explicit in YAML.
+
+00:02:52.958 --> 00:03:07.958
+Bind model work, query compatible measurements and compose costs on CPU.
+
+00:03:07.958 --> 00:03:20.875
+Run one Kimi-K3 estimation from stored GPU measurements. No GPU is used here.
+
+00:03:20.875 --> 00:03:34.167
+Change batch size only: 1, 2, 4, 8, 16, 32 and 64.
+
+00:03:34.167 --> 00:03:47.083
+Seven model-forward estimates. Inspect substitutions and lookup coverage in the saved results.
+
+00:03:47.083 --> 00:03:50.583
+Return to the host for plotting; the result directory remains in the checkout.
+
+00:03:50.583 --> 00:03:55.083
+A separate host Python environment supplies the analysis extra for plotting.
+
+00:03:55.083 --> 00:03:58.458
+A separate host Python environment supplies the analysis extra for plotting.
+
+00:03:58.458 --> 00:04:07.292
+A separate host Python environment supplies the analysis extra for plotting.
+
+00:04:07.292 --> 00:04:12.208
+Read the complete saved release through the public SDK and plot its original metrics.
+
+00:04:12.208 --> 00:04:28.208
+Dashboard styling of the same seven saved estimates. Also read TTFT and TPOT alongside throughput.
+
+00:04:28.208 --> 00:04:35.208
+Reuse the CPU image for five conditional V4.1-Flash serving configurations.
+
+00:04:35.208 --> 00:04:50.208
+SGLang schedules requests; SimOpus supplies forward costs to advance virtual time.
+
+00:04:50.208 --> 00:04:53.667
+Use the same CPU image. Keep all five serving results in a fresh directory.
+
+00:04:53.667 --> 00:05:07.750
+V4.1-Flash, TP2, ten formal waves. Each input retains its supplied acceptance conditions.
+
+00:05:07.750 --> 00:05:21.875
+V4.1-Flash, TP2, ten formal waves. Each input retains its supplied acceptance conditions.
+
+00:05:21.875 --> 00:05:36.000
+V4.1-Flash, TP2, ten formal waves. Each input retains its supplied acceptance conditions.
+
+00:05:36.000 --> 00:05:50.208
+V4.1-Flash, TP2, ten formal waves. Each input retains its supplied acceptance conditions.
+
+00:05:50.208 --> 00:06:04.417
+V4.1-Flash, TP2, ten formal waves. Each input retains its supplied acceptance conditions.
+
+00:06:04.417 --> 00:06:11.167
+Plot concurrency 1, 4, 8, 16 and 32 together, using their original result JSON files.
+
+00:06:11.167 --> 00:06:31.167
+All five original results. Supplied acceptance conditions differ; this does not isolate concurrency.
+
+00:06:31.167 --> 00:06:38.167
+Use the examples to compare configurations, then validate promising choices on hardware.

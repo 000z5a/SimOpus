@@ -1,0 +1,85 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "simopus"
+version = "0.1.0"
+description = "Explainable LLM inference performance modeling and simulation on AMD GPUs"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+# Dispatch is a correctness-critical runtime contract and is authored as YAML.
+# The PerfDB is read and written through SQLAlchemy; 2.0.37 is the first release that
+# creates STRICT SQLite tables.
+# A collect job is declared once with pydantic-settings, which gives its file format and
+# its command-line options.
+dependencies = ["packaging>=23.0", "pydantic-settings>=2.7", "pyyaml>=5.1", "sqlalchemy>=2.0.37"]
+
+[project.optional-dependencies]
+dev = ["build>=1.2", "hatchling>=1.27", "ruff==0.16.8", "mypy==2.4.0", "aiohttp", "matplotlib"]
+accuracy = ["aiohttp", "matplotlib", "numpy"]
+analysis = ["matplotlib"]
+all = ["build>=1.2", "hatchling>=1.27", "ruff==0.16.8", "mypy==2.4.0", "aiohttp", "matplotlib", "numpy"]
+
+[project.scripts]
+simopus = "simopus.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/simopus"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/src/simopus", "/pyproject.toml", "/scripts/packaging/hatch_build.py", "/README.md", "/LICENSE"]
+
+[tool.hatch.build.hooks.custom]
+path = "scripts/packaging/hatch_build.py"
+
+# Ruff and Mypy check against Python 3.12, which SimOpus supports.
+[tool.ruff]
+target-version = "py312"
+force-exclude = true
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+
+[tool.mypy]
+python_version = "3.12"
+files = [
+    "src/simopus/schema.py",
+    "src/simopus/utils/serialization.py",
+    "src/simopus/sdk/contracts/runtime/contract.py",
+    "src/simopus/sdk/perfdb/row_schema.py",
+    "src/simopus/sdk/perfdb/schema/__init__.py",
+    "src/simopus/sdk/perfdb/schema/types.py",
+    "src/simopus/sdk/perfdb/schema/core.py",
+    "src/simopus/sdk/perfdb/schema/registry.py",
+    "src/simopus/sdk/perfdb/schema/derive.py",
+    "src/simopus/sdk/perfdb/schema/rows.py",
+    "src/simopus/sdk/perfdb/schema/vectors.py",
+    "src/simopus/sdk/perfdb/schema/ddl.py",
+    "src/simopus/sdk/perfdb/engine.py",
+    "src/simopus/sdk/perfdb/store.py",
+    "src/simopus/sdk/perfdb/op_rows.py",
+    "src/simopus/sdk/perfdb/op_registry.py",
+    "src/simopus/sdk/perfdb/files.py",
+    "src/simopus/sdk/perfdb/inspection.py",
+    "src/simopus/sdk/perfdb/calibration.py",
+    "src/simopus/sdk/perfdb/initialization.py",
+    "src/simopus/cli/perfdb/commands.py",
+    "src/simopus/sdk/collector/records.py",
+    "src/simopus/sdk/collector/contracts.py",
+    "src/simopus/sdk/collector/attach/locators.py",
+    "src/simopus/sdk/collector/attach/on_import.py",
+    "src/simopus/sdk/collector/adapters/base.py",
+    "src/simopus/sdk/collector/adapters/catalog.py",
+    "src/simopus/sdk/collector/tasks/base.py",
+    "src/simopus/sdk/collector/timers/base.py",
+    "src/simopus/sdk/collector/timers/trace.py",
+]
+mypy_path = "src"
+explicit_package_bases = true
+follow_imports = "silent"
+check_untyped_defs = true
+disallow_untyped_defs = true
+warn_return_any = true
+warn_unused_ignores = true

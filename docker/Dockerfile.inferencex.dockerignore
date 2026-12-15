@@ -1,0 +1,7 @@
+# Build context for docker/Dockerfile.inferencex: only what it mounts.
+**
+!docker
+!docker/**
+!src/simopus/sdk/estimator/models/configs/deepseek-ai--DeepSeek-V4.1-Flash_config.json
+**/__pycache__
+**/*.pyc

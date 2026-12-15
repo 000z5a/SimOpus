@@ -1,0 +1,150 @@
+# syntax=docker/dockerfile:1
+# The InferenceX image: the SGLang 0.5.21 ROCm runtime of the released DeepSeek-V4.1-Flash
+# measurements, with SimOpus installed from this checkout and a PerfDB without runs. It is
+# the image of docker/Dockerfile on that earlier runtime: DeepSeek-V4.1-Flash is collected
+# in it for SGLang 0.5.21, and `simopus estimator` and `simopus simulator` predict in it on
+# a CPU host, where the simulated server is SGLang 0.5.21. It also holds the SGLang
+# Simulator, the AgentX Harness and the model tokenizer. The standard collection workflow
+# uses the SimOpus image. Its inputs are this repository plus public sources fetched during
+# the build (Docker Hub, PyPI, GitHub, Hugging Face). See docker/README.md.
+#
+# `python docker/build_image.py --tag <name> --runtime inferencex` builds it from the
+# repository root in two steps: the stage `wheel` of docker/Dockerfile under the name
+# <name>-wheel, then
+#   docker build --no-cache -f docker/Dockerfile.inferencex -t <name> \
+#     --build-arg SIMOPUS_IMAGE_WHEELS=<name>-wheel .
+# so both images of a commit install the same SimOpus wheel. Its dockerignore keeps the
+# build context to what the second build mounts.
+#
+# A collection and a simulation run in it as in the SimOpus image (docker/Dockerfile), with
+# the same directories: /work (SIMOPUS_WORK_DIR), /work/scratch, /work/cache, /perfdb
+# (SIMOPUS_PERFDB_DIR) and /perfdb/cache.
+
+# The upstream runtime, lmsysorg/sglang-rocm:v0.5.21-rocm720-mi35x-20261013: SGLang 0.5.21 on
+# ROCm 7.2.0 for MI350X and MI355X.
+ARG SGLANG_IMAGE=docker.io/lmsysorg/sglang-rocm@sha256:bb4f817fe8bdcf85539cbff855bcc1e095efd9646882003922aa26eb29a17750
+# The image of the stage `wheel` of docker/Dockerfile: the simopus wheel
+# of this checkout, in /dist.
+ARG SIMOPUS_IMAGE_WHEELS
+
+FROM ${SIMOPUS_IMAGE_WHEELS} AS wheel
+
+# SGLang is the editable checkout /sgl-workspace/sglang, installed in the Python environment
+# /opt/venv, which is first on PATH.
+FROM ${SGLANG_IMAGE}
+ARG SGLANG_IMAGE
+
+# The directories of the SimOpus image (docker/README.md, "Directories"): the work
+# directory with its scratch directory, and the PerfDB directory with the cache that
+# collections share. What `simopus simulator` needs outside the installed package, the
+# AgentX client and the model files, is in the work directory.
+ENV SIMOPUS_WORK_DIR=/work \
+    SIMOPUS_PERFDB_DIR=/perfdb \
+    SIMOPUS_SCRATCH_DIR=/work/scratch \
+    SIMOPUS_CACHE_DIR=/perfdb/cache
+
+# Package indexes and Hugging Face sometimes time out or refuse a request:
+# `retry <command>` repeats a command up to five times, and uv waits longer per request.
+RUN printf '%s\n' '#!/bin/sh' 'n=0' 'until "$@"; do n=$((n + 1)); [ "$n" -lt 5 ] || exit 1; sleep 30; done' \
+      > /usr/local/bin/retry && chmod +x /usr/local/bin/retry \
+    && retry python -m pip install --no-cache-dir --retries 10 --timeout 120 uv==0.13.6
+ARG UV_HTTP_TIMEOUT=300
+
+# ---- what SimOpus adds to the runtime: docker/environment.py add --runtime inferencex ----
+# The step of docker/Dockerfile, with what SGLang 0.5.21 on Python 3.10 and PyTorch 2.9.1
+# needs in place of what SGLang 0.5.22 needs. It downloads the sources that
+# docker/environment.py names:
+# - no Rust extension: this runtime holds sglang-mm compiled for its Python, and its
+#   PyTorch is older than the Rust TreeCore supports, so its prefix cache runs the Python
+#   TreeCore, as in the InferenceX run;
+# - the AgentX client: the AgentX Harness at the commit of the SimOpus image, with
+#   docker/agentx-harness-benchmark-id.patch and docker/inferencex-agentx-harness.patch,
+#   in an environment of its own with the packages docker/agentx-harness-requirements.txt
+#   pins, on a Python 3.12 that uv installs beside it (the Harness needs 3.11 or newer);
+# - the model files that are not in the repository, the tokenizer from Hugging Face, and
+#   the model configuration the SDK ships;
+# - the SGLang Simulator: tools/sglang-simulator of the SGLang commit of the SimOpus image
+#   takes the place of that directory of the base image, with
+#   docker/inferencex-sglang-simulator.patch, and SGLang's HTTP server learns to serve on
+#   a bound socket (docker/inferencex-sglang-http-listen-fd.patch). A .pth file puts the
+#   simulator on the path of the server interpreter (the AgentX environment does not see
+#   it); it imports nothing;
+# - the guard of SGLang 0.5.22 on the one line of SGLang 0.5.21 that records a stream for a
+#   CPU tensor (docker/inferencex-sglang-cpu-overlap.patch): without it the simulated
+#   server stops at its first speculative decode step. A server on a GPU runs the line as
+#   before;
+# - the directories any --user may write: the work directory, where commands start, and
+#   its scratch and cache directories.
+# Every user can read the installed files.
+RUN --mount=type=bind,source=docker/environment.py,target=/simopus/docker/environment.py \
+    --mount=type=bind,source=docker/model_revisions.json,target=/simopus/docker/model_revisions.json \
+    --mount=type=bind,source=docker/inferencex-sglang-http-listen-fd.patch,target=/simopus/docker/inferencex-sglang-http-listen-fd.patch \
+    --mount=type=bind,source=docker/inferencex-sglang-cpu-overlap.patch,target=/simopus/docker/inferencex-sglang-cpu-overlap.patch \
+    --mount=type=bind,source=docker/inferencex-sglang-simulator.patch,target=/simopus/docker/inferencex-sglang-simulator.patch \
+    --mount=type=bind,source=docker/agentx-harness-benchmark-id.patch,target=/simopus/docker/agentx-harness-benchmark-id.patch \
+    --mount=type=bind,source=docker/inferencex-agentx-harness.patch,target=/simopus/docker/inferencex-agentx-harness.patch \
+    --mount=type=bind,source=docker/agentx-harness-requirements.txt,target=/simopus/docker/agentx-harness-requirements.txt \
+    --mount=type=bind,source=src/simopus/sdk/estimator/models/configs/deepseek-ai--DeepSeek-V4.1-Flash_config.json,target=/simopus/src/simopus/sdk/estimator/models/configs/deepseek-ai--DeepSeek-V4.1-Flash_config.json \
+    UV_NO_CACHE=1 python /simopus/docker/environment.py add --runtime inferencex \
+      --sglang /sgl-workspace/sglang --python /opt/venv/bin/python --work $SIMOPUS_WORK_DIR
+# SGLANG_RUST_BUILD_MODE=never makes the runtime load the Rust extension the base image
+# holds compiled and compile none: every user of the image has it without the Rust
+# toolchain, which is root's.
+ENV SGLANG_RUST_BUILD_MODE=never
+
+# The base image lacks three of the simulator's dependencies.
+RUN retry python -m pip install --no-cache-dir --no-deps \
+      "scikit-learn==1.7.2" "joblib==1.5.2" "threadpoolctl==3.8.0"
+
+# ---- SimOpus: install the wheel (the SDK and the `simopus` command) ----
+# The wheel, with the three distributions SimOpus requires that the runtime lacks:
+# SQLAlchemy and greenlet at the versions of the SimOpus image, and the last pydantic-settings
+# that installs on the Python 3.10 of this runtime. The runtime provides packaging, pyyaml,
+# and pydantic and python-dotenv, which pydantic-settings requires.
+RUN --mount=type=bind,from=wheel,source=/dist,target=/dist \
+    retry python -m pip install --no-cache-dir --no-deps \
+      "sqlalchemy==2.0.58" "greenlet==3.5.6" "pydantic-settings==2.15.0" \
+      /dist/simopus-*.whl \
+    && simopus collector --run --help > /dev/null
+
+# A fresh PerfDB holds initialization metadata only. A host PerfDB mounted at /perfdb
+# takes its place for collection and prediction. The base image must not already own that
+# directory. Any --user may write the cache directory of the image.
+RUN mkdir /perfdb \
+    && mkdir -m 1777 /perfdb/cache \
+    && simopus perfdb --init --perfdb-dir /perfdb \
+    && simopus perfdb --list --tail 1 > /dev/null
+
+# The settings of the SimOpus image that a simulation and a --user need, and none of those
+# it gives every collection worker (SGLANG_USE_AITER, SGLANG_USE_AITER_FP8_PER_TOKEN,
+# MAX_JOBS): a collection that follows the InferenceX server names the variables of that
+# launch itself. `simopus simulator` applies its CPU bootstrap, Hugging Face offline
+# settings and thread limits only to its own processes
+# (src/simopus/cli/simulator/runtime/processes.py).
+# - What the simulated server records: SGLANG_SIMULATOR_EVIDENCE_LEVEL=metrics and
+#   SGLANG_SIMULATOR_METRICS_CPU_DETAIL=off keep the simulator from writing its per-iteration
+#   evidence spool, several GB per run, under /tmp.
+# - The settings of the AgentX client that its scenario sets too.
+# - Caches that any --user may write, in the work directory, for a process that is no
+#   worker of a collection: PyTorch creates its cache directory when it is imported, and
+#   SGLang and tvm-ffi would name directories under a home directory that a --user without
+#   one cannot write. A collection worker names the cache directories of the processes it
+#   starts itself.
+ENV USER=sim \
+    XDG_CACHE_HOME=${SIMOPUS_WORK_DIR}/cache \
+    TVM_FFI_CACHE_DIR=${SIMOPUS_WORK_DIR}/cache/tvm-ffi \
+    TORCHINDUCTOR_CACHE_DIR=${SIMOPUS_WORK_DIR}/cache/torchinductor \
+    PYTHONDONTWRITEBYTECODE=1 \
+    SGLANG_SIMULATOR_EVIDENCE_LEVEL=metrics \
+    SGLANG_SIMULATOR_METRICS_CPU_DETAIL=off \
+    AIPERF_HTTP_TCP_USER_TIMEOUT=900000 \
+    AIPERF_DATASET_CONFIGURATION_TIMEOUT=1800 \
+    AIPERF_SERVICE_PROFILE_CONFIGURE_TIMEOUT=1800 \
+    AIPERF_UI_REALTIME_METRICS_ENABLED=True
+
+# Commands start in the work directory, as in the SimOpus image.
+WORKDIR ${SIMOPUS_WORK_DIR}
+# Stored with every collect command as its image: the runtime the image is built on.
+RUN mkdir -p /etc/simopus && printf '%s\n' "$SGLANG_IMAGE" > /etc/simopus/collector-image
+LABEL org.simopus.collector.base="${SGLANG_IMAGE}"
+CMD ["/bin/bash"]

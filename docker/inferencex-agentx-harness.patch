@@ -1,0 +1,26 @@
+--- a/src/aiperf/simulation/record_timing.py
++++ b/src/aiperf/simulation/record_timing.py
+@@ -1,3 +1,4 @@
++# Modified by SimOpus.
+ # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+ # SPDX-License-Identifier: Apache-2.0
+ """Validate simulator SSE snapshots before admitting virtual metric samples."""
+@@ -106,11 +107,13 @@
+     if not isinstance(usage, dict):
+         raise SimulationError("simulator response omitted final usage")
+     details = usage.get("prompt_tokens_details")
+-    actual = (
+-        usage.get("prompt_tokens"),
+-        usage.get("completion_tokens"),
+-        details.get("cached_tokens") if isinstance(details, dict) else None,
+-    )
++    # SGLang 0.5.21 reports the details of a prompt only when it reused cached tokens:
++    # without them the prompt reused none. SGLang 0.5.22 always reports them.
++    if details is None:
++        cached = 0
++    else:
++        cached = details.get("cached_tokens") if isinstance(details, dict) else None
++    actual = (usage.get("prompt_tokens"), usage.get("completion_tokens"), cached)
+     expected = (
+         snapshot.prompt_tokens,
+         snapshot.completion_tokens,

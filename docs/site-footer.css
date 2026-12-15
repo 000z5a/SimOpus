@@ -1,0 +1,69 @@
+/* The same footer is used by the Curves app and every Mintlify page. */
+footer.site-footer {
+  box-sizing: border-box;
+  border-top: 1px solid rgb(28 25 20 / 0.13);
+  padding: 32px 16px 28px;
+  background: #f6f5f2;
+  color: #5d5952;
+  text-align: center;
+  font-family: "DM Sans Variable", "DM Sans", "DM Sans Fallback", system-ui, sans-serif;
+  font-size: 12.25px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+simopus-footer {
+  display: block;
+}
+
+simopus-footer .site-footer-logo {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+simopus-footer .site-footer-logo img {
+  display: block;
+  width: auto;
+  height: 34px;
+}
+
+simopus-footer p {
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  text-wrap: balance;
+}
+
+simopus-footer p + p {
+  margin-top: 6px;
+}
+
+simopus-footer a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+simopus-footer a:hover {
+  color: #1b1916;
+}
+
+:root:is(.dark, [data-theme="dark"]) footer.site-footer {
+  border-top-color: rgb(232 228 221 / 0.12);
+  background: #0c0d0f;
+  color: #a8a49d;
+}
+
+:root:is(.dark, [data-theme="dark"]) simopus-footer a:hover {
+  color: #ece8e1;
+}
+
+simopus-footer img.site-footer-dark,
+:root:is(.dark, [data-theme="dark"]) simopus-footer img.site-footer-light {
+  display: none;
+}
+
+:root:is(.dark, [data-theme="dark"]) simopus-footer img.site-footer-dark {
+  display: block;
+}

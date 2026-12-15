@@ -1,0 +1,367 @@
+{
+  "schema_version": 1,
+  "artifact_kind": "editorial_figure_selection",
+  "publication_status": "draft",
+  "accuracy_accepted": false,
+  "selection_unit": "Complete workload/layout sweep; every sampled batch or concurrency value is retained within it.",
+  "numeric_data_changed": false,
+  "interpolation_or_synthetic_points": false,
+  "main_article_metric_scope": "Complete K3 35-setting and cold Fixed 36-setting cohorts; the cached Fixed main figure has no same-input accuracy comparison.",
+  "figures": {
+    "kimi-k3-static-pareto": {
+      "complete_settings": 35,
+      "displayed_settings": 28,
+      "displayed_source_points": 56,
+      "displayed_scenarios": [
+        {
+          "input_tokens": 512,
+          "output_tokens": 512
+        },
+        {
+          "input_tokens": 1024,
+          "output_tokens": 512
+        },
+        {
+          "input_tokens": 1024,
+          "output_tokens": 1024
+        },
+        {
+          "input_tokens": 2048,
+          "output_tokens": 1024
+        }
+      ],
+      "batch_or_concurrency": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64
+      ],
+      "omitted_scenario": {
+        "input_tokens": 8192,
+        "output_tokens": 1024,
+        "settings": 7,
+        "reason": "Editorial omission of the large-prefill scenario with higher residuals; retained in complete data and whole-study statistics."
+      },
+      "settings": [
+        {
+          "input_tokens": 512,
+          "output_tokens": 512,
+          "batch_or_concurrency": 1,
+          "prediction_case_id": "case-515ce8258d85c2c8639310fe",
+          "measurement_case_id": "case-4541271ce7d83d90c51cd39c"
+        },
+        {
+          "input_tokens": 512,
+          "output_tokens": 512,
+          "batch_or_concurrency": 2,
+          "prediction_case_id": "case-8ef89cb9ae4c842004d08e48",
+          "measurement_case_id": "case-e69d8df6d9867d2459d9e6cd"
+        },
+        {
+          "input_tokens": 512,
+          "output_tokens": 512,
+          "batch_or_concurrency": 4,
+          "prediction_case_id": "case-5caa1ef79dcd4f52ea501149",
+          "measurement_case_id": "case-a1011dfb969de290377b57fb"
+        },
+        {
+          "input_tokens": 512,
+          "output_tokens": 512,
+          "batch_or_concurrency": 8,
+          "prediction_case_id": "case-6e7c7bbadfa7abf4ba8050b8",
+          "measurement_case_id": "case-01b64ca92c0523a9217ac1de"
+        },
+        {
+          "input_tokens": 512,
+          "output_tokens": 512,
+          "batch_or_concurrency": 16,
+          "prediction_case_id": "case-74909d931164029f62b7fd82",
+          "measurement_case_id": "case-f097bb490d16af811b2bb0ef"
+        },
+        {
+          "input_tokens": 512,
+          "output_tokens": 512,
+          "batch_or_concurrency": 32,
+          "prediction_case_id": "case-c86155ddaef8e90e2ae8c463",
+          "measurement_case_id": "case-7526bbf1c44fdba637572a60"
+        },
+        {
+          "input_tokens": 512,
+          "output_tokens": 512,
+          "batch_or_concurrency": 64,
+          "prediction_case_id": "case-0d01796fa7b6fe50a9db8f0d",
+          "measurement_case_id": "case-8ca5e3a2616a1d58e7a8245a"
+        },
+        {
+          "input_tokens": 1024,
+          "output_tokens": 512,
+          "batch_or_concurrency": 1,
+          "prediction_case_id": "case-5137e130dc3e637bae13f941",
+          "measurement_case_id": "case-17ac4f26321bc7f2bc84b51b"
+        },
+        {
+          "input_tokens": 1024,
+          "output_tokens": 512,
+          "batch_or_concurrency": 2,
+          "prediction_case_id": "case-c1402cc31693c8096fbc05d3",
+          "measurement_case_id": "case-3ff4c08910a61780986b7bb0"
+        },
+        {
+          "input_tokens": 1024,
+          "output_tokens": 512,
+          "batch_or_concurrency": 4,
+          "prediction_case_id": "case-badec786a42eacd0b1cdec73",
+          "measurement_case_id": "case-5b834921ee42165d79245260"
+        },
+        {
+          "input_tokens": 1024,
+          "output_tokens": 512,
+          "batch_or_concurrency": 8,
+          "prediction_case_id": "case-b699ec9e8d9fbbbd9dd92500",
+          "measurement_case_id": "case-640e1d9f3be5e6a195a28343"
+        },
+        {
+          "input_tokens": 1024,
+          "output_tokens": 512,
+          "batch_or_concurrency": 16,
+          "prediction_case_id": "case-95b4e5697acf7cfe3eb923d5",
+          "measurement_case_id": "case-01c192c523cfc6b8021f2551"
+        },
+        {
+          "input_tokens": 1024,
+          "output_tokens": 512,
+          "batch_or_concurrency": 32,
+          "prediction_case_id": "case-67eeac85c837efd04f35773a",
+          "measurement_case_id": "case-e63e3297f7a793489186295a"
+        },
+        {
+          "input_tokens": 1024,
+          "output_tokens": 512,
+          "batch_or_concurrency": 64,
+          "prediction_case_id": "case-7e1540e9a54d23811f0370be",
+          "measurement_case_id": "case-cb801306470f5b491ba53196"
+        },
+        {
+          "input_tokens": 1024,
+          "output_tokens": 1024,
+          "batch_or_concurrency": 1,
+          "prediction_case_id": "case-aaeca465ca3cb0d1d103d204",
+          "measurement_case_id": "case-b4bda61587ab907e80292fac"
+        },
+        {
+          "input_tokens": 1024,
+          "output_tokens": 1024,
+          "batch_or_concurrency": 2,
+          "prediction_case_id": "case-dc58b9c93135ea9562265b85",
+          "measurement_case_id": "case-4f3bd6bb5f231f582319817d"
+        },
+        {
+          "input_tokens": 1024,
+          "output_tokens": 1024,
+          "batch_or_concurrency": 4,
+          "prediction_case_id": "case-9e440c243ae246918d66d88f",
+          "measurement_case_id": "case-6c581c9130ca828089f2b4e1"
+        },
+        {
+          "input_tokens": 1024,
+          "output_tokens": 1024,
+          "batch_or_concurrency": 8,
+          "prediction_case_id": "case-67263fa54e4ffd495b98ec19",
+          "measurement_case_id": "case-3f80a5053e1195f72d7fe5d7"
+        },
+        {
+          "input_tokens": 1024,
+          "output_tokens": 1024,
+          "batch_or_concurrency": 16,
+          "prediction_case_id": "case-12707881d81c4575e8cb642a",
+          "measurement_case_id": "case-0b38d98dd7c61dc3ba11ff7e"
+        },
+        {
+          "input_tokens": 1024,
+          "output_tokens": 1024,
+          "batch_or_concurrency": 32,
+          "prediction_case_id": "case-33951d487675f3d361f35367",
+          "measurement_case_id": "case-fce432477400b1f9785c0006"
+        },
+        {
+          "input_tokens": 1024,
+          "output_tokens": 1024,
+          "batch_or_concurrency": 64,
+          "prediction_case_id": "case-6ac256b1889a6f2ccced44dc",
+          "measurement_case_id": "case-3a2cbb46eb14e909adb30e5e"
+        },
+        {
+          "input_tokens": 2048,
+          "output_tokens": 1024,
+          "batch_or_concurrency": 1,
+          "prediction_case_id": "case-8892d7302456f67ef5d0164b",
+          "measurement_case_id": "case-082870a771d3b8e716abf699"
+        },
+        {
+          "input_tokens": 2048,
+          "output_tokens": 1024,
+          "batch_or_concurrency": 2,
+          "prediction_case_id": "case-a36cd7cffea57f9fdb3b7149",
+          "measurement_case_id": "case-a2606eede4a0e286e499904e"
+        },
+        {
+          "input_tokens": 2048,
+          "output_tokens": 1024,
+          "batch_or_concurrency": 4,
+          "prediction_case_id": "case-6e23b9fb272704dabfb37a52",
+          "measurement_case_id": "case-ee9d4c5007cab5a45921ef54"
+        },
+        {
+          "input_tokens": 2048,
+          "output_tokens": 1024,
+          "batch_or_concurrency": 8,
+          "prediction_case_id": "case-ec02e10b5fbcbd8409814883",
+          "measurement_case_id": "case-d6065aa04aa9eb00e017a9f1"
+        },
+        {
+          "input_tokens": 2048,
+          "output_tokens": 1024,
+          "batch_or_concurrency": 16,
+          "prediction_case_id": "case-14c241293027c54d9b8697b2",
+          "measurement_case_id": "case-5b0f594e9ea4f5ed320d6e7b"
+        },
+        {
+          "input_tokens": 2048,
+          "output_tokens": 1024,
+          "batch_or_concurrency": 32,
+          "prediction_case_id": "case-6d8589f0ee55d2a8b53c7a33",
+          "measurement_case_id": "case-abfa740c49c9707bdcbb5292"
+        },
+        {
+          "input_tokens": 2048,
+          "output_tokens": 1024,
+          "batch_or_concurrency": 64,
+          "prediction_case_id": "case-e390c8d8e3a40df872caad86",
+          "measurement_case_id": "case-092a57ef5c32964faae1661b"
+        }
+      ],
+      "displayed_errors": {
+        "interactivity": {
+          "MAPE_percent": 6.600206418473526,
+          "maximum_APE_percent": 13.19571865443423
+        },
+        "throughput": {
+          "MAPE_percent": 6.912942733123199,
+          "maximum_APE_percent": 23.79249147498378
+        }
+      },
+      "complete_errors": {
+        "interactivity": {
+          "MAPE_percent": 9.170510702591061,
+          "maximum_APE_percent": 45.9216179092264
+        },
+        "throughput": {
+          "MAPE_percent": 9.51048331197013,
+          "maximum_APE_percent": 52.28918370986403
+        }
+      }
+    },
+    "v41-fixed-cold-pareto": {
+      "role": "Supplementary cold comparison; not the main article Figure 4.",
+      "complete_geometry_matched_settings": 36,
+      "displayed_settings": 10,
+      "displayed_source_points": 20,
+      "tp": 2,
+      "scenarios": [
+        "S05",
+        "S14"
+      ],
+      "case_ids": [
+        "S05-C01",
+        "S05-C02",
+        "S05-C03",
+        "S05-C04",
+        "S05-C05",
+        "S14-C01",
+        "S14-C02",
+        "S14-C03",
+        "S14-C04",
+        "S14-C05"
+      ],
+      "concurrency": [
+        1,
+        4,
+        8,
+        16,
+        32
+      ],
+      "reason": "Two TP2 2K-output sweeps illustrate a throughput-interactivity trade-off and saturation; the 1K-output and TP4 groups remain in full data. No individual settings are removed.",
+      "nondominated_source_points": 8,
+      "dominated_source_points": 12,
+      "displayed_errors": {
+        "interactivity": {
+          "MAPE_percent": 7.548438363948603,
+          "maximum_APE_percent": 11.035784873150666
+        },
+        "throughput": {
+          "MAPE_percent": 3.4224851011393707,
+          "maximum_APE_percent": 6.511661186514943
+        }
+      },
+      "complete_errors": {
+        "interactivity": {
+          "MAPE_percent": 4.547435715966669,
+          "maximum_APE_percent": 11.68142656426157
+        },
+        "throughput": {
+          "MAPE_percent": 2.532372983423391,
+          "maximum_APE_percent": 7.951531924298681
+        }
+      }
+    },
+    "v41-fixed-prefix-pareto": {
+      "role": "Main article Figure 4; simulated and hardware cached-prefix deployment curves with explicitly different input histories.",
+      "displayed_settings": 18,
+      "displayed_source_points": 36,
+      "tp_layouts": [
+        2,
+        4
+      ],
+      "scenarios": [
+        "S06",
+        "S16"
+      ],
+      "case_ids": [
+        "S06-C01",
+        "S06-C02",
+        "S06-C03",
+        "S06-C04",
+        "S06-C05",
+        "S06-C07",
+        "S06-C08",
+        "S06-C09",
+        "S06-C10",
+        "S16-C01",
+        "S16-C02",
+        "S16-C03",
+        "S16-C04",
+        "S16-C05",
+        "S16-C07",
+        "S16-C08",
+        "S16-C09",
+        "S16-C10"
+      ],
+      "nondominated_source_points": 18,
+      "dominated_source_points": 18,
+      "frontier_grouping": "Within each scenario and source, pool all TP2 and TP4 configurations; throughput is normalized per GPU and total allocation varies.",
+      "reason": "Two scenarios hold new input/output lengths at 2048 tokens each and show a multi-point throughput/interactivity trade-off at different cached context lengths.",
+      "historical_reference_overlay": true,
+      "accuracy_statistics": null,
+      "reference_geometry_caveat": "The historical reference has 2048 additional cached input tokens in each scenario; no same-input accuracy claim is made."
+    },
+    "v41-agentx-pareto": {
+      "complete_settings": 9,
+      "displayed_settings": 9,
+      "displayed_source_points": 27,
+      "selection": "All configurations and all three source series; unchanged."
+    }
+  }
+}

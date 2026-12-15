@@ -1,0 +1,511 @@
+From e11185d30dd051dac86766343164c41b76715c94 Mon Sep 17 00:00:00 2001
+From: Tutorial reference <tutorial@example.org>
+Date: Tue, 24 Nov 2026 15:05:58 +0800
+Subject: [PATCH 3/4] tutorial: collector
+
+---
+ src/simopus/sdk/collector/adapters/catalog.py |   1 +
+ src/simopus/sdk/collector/adapters/qwen38.py  | 255 ++++++++++++++++++
+ .../sglang/attention/hybrid_module.py         | 153 +++++++++++
+ .../sdk/collector/sglang/requirements.py      |  57 ++++
+ 4 files changed, 466 insertions(+)
+ create mode 100644 src/simopus/sdk/collector/adapters/qwen38.py
+ create mode 100644 src/simopus/sdk/collector/sglang/attention/hybrid_module.py
+
+diff --git a/src/simopus/sdk/collector/adapters/catalog.py b/src/simopus/sdk/collector/adapters/catalog.py
+index bff0b66..412249a 100644
+--- a/src/simopus/sdk/collector/adapters/catalog.py
++++ b/src/simopus/sdk/collector/adapters/catalog.py
+@@ -29,6 +29,7 @@ GENERIC = "generic"
+ _MODULES = (
+     "simopus.sdk.collector.adapters.generic",
+     "simopus.sdk.collector.adapters.qwen",
++    "simopus.sdk.collector.adapters.qwen38",
+     "simopus.sdk.collector.adapters.deepseek_r1",
+     "simopus.sdk.collector.adapters.deepseek_v32",
+     "simopus.sdk.collector.adapters.kimi_k3",
+diff --git a/src/simopus/sdk/collector/adapters/qwen38.py b/src/simopus/sdk/collector/adapters/qwen38.py
+new file mode 100644
+index 0000000..7c66ee7
+--- /dev/null
++++ b/src/simopus/sdk/collector/adapters/qwen38.py
+@@ -0,0 +1,255 @@
++"""Qwen3.8-27B: native dense-hybrid module decisions, without serving weights."""
++
++from __future__ import annotations
++
++import copy
++
++from simopus.sdk.collector.attach.locators import Call
++from simopus.sdk.collector.adapters.base import (
++    Collection,
++    CollectionAdapter,
++    Pass,
++    Region,
++)
++from simopus.sdk.collector.reduce import Collected, Reduction
++from simopus.sdk.collector.tasks.simple import SimpleTask
++from simopus.sdk.collector.timers.simple import SimpleTimer
++
++_OPS = (
++    "gdn_prefill_module",
++    "gdn_decode_module",
++    "gated_gqa_prefill_module",
++    "gated_gqa_decode_module",
++    "ffn_module",
++)
++
++
++def module_geometry(config, op: str, tp: int) -> dict[str, int]:
++    """Return the geometry the model configuration gives one rank of an attention module.
++
++    ``config`` is the text configuration of the model and ``tp`` the tensor-parallel size
++    the rank belongs to.
++
++    Example:
++        ``module_geometry(text_config, "gated_gqa_prefill_module", 4)`` ->
++        ``{"hidden_size": 5120, "num_heads": 6, "num_kv_heads": 1, "head_dim": 256}``
++    """
++    geometry = {"hidden_size": int(config["hidden_size"])}
++    if op.startswith("gdn_"):
++        geometry.update(
++            num_heads=int(config["linear_num_key_heads"]) // tp,
++            num_value_heads=int(config["linear_num_value_heads"]) // tp,
++            head_dim=int(config["linear_key_head_dim"]),
++            value_head_dim=int(config["linear_value_head_dim"]),
++            conv_kernel_size=int(config["linear_conv_kernel_dim"]),
++        )
++    else:
++        geometry.update(
++            num_heads=int(config["num_attention_heads"]) // tp,
++            num_kv_heads=-(-int(config["num_key_value_heads"]) // tp),
++            head_dim=int(config["head_dim"]),
++        )
++    return geometry
++
++
++def reduce_modules(collected: Collected) -> Reduction:
++    """One row per run point: the mean time of one module call in the window."""
++    return Reduction(
++        rows=[
++            collected.row(
++                point.op,
++                point.inputs,
++                latency_ms=collected.latency_ms(point, "module", inner="mean"),
++            )
++            for point in collected.points
++        ]
++    )
++
++
++class Qwen38_27B(CollectionAdapter):
++    name = "qwen3.8-27b"
++    model = "Qwen/Qwen3.8-27B"
++    dummy_layers = 2
++    kv_page_size = 64
++    module_path = "model.layers"
++    collections = tuple(
++        Collection(
++            name=op,
++            ops=(op,),
++            summary="Native one-rank module at the target's sharded geometry.",
++            task=SimpleTask(
++                builder="simopus.sdk.collector.sglang.attention.hybrid_module:prepare",
++                fixture="simopus.sdk.collector.sglang.attention.mla_module_bench:module_runner",
++                requirements="simopus.sdk.collector.sglang.requirements:hybrid_module_memory",
++                isolate_sources=True,
++            ),
++            timer=SimpleTimer("cuda_event"),
++            regions=(Region.around("module", Call("module")),),
++            passes=(Pass("main", warmups=10, repetitions=5, window=10),),
++            reduce=reduce_modules,
++        )
++        for op in _OPS
++    )
++
++    def inputs(self, collection, item):
++        from simopus.sdk.collector.sglang.attention.mla_module_bench import (
++            load_bundled_config,
++        )
++
++        values = dict(super().inputs(collection, item))
++        cfg = load_bundled_config(str(self.model))["text_config"]
++        tp = int(values["tp_size"])
++        values.setdefault("kv_cache_dtype", "bfloat16")
++        values.setdefault("num_heads", int(cfg["num_attention_heads"]) // tp)
++        if item.op == "ffn_module":
++            values.update(
++                batch_size=1,
++                extend_len=int(values["num_tokens"]),
++                phase="prefill",
++                module_path="model.layers.0.mlp",
++                forward_arguments=("hidden_states",),
++            )
++        else:
++            gdn = item.op.startswith("gdn_")
++            values["phase"] = "prefill" if "prefill" in item.op else "decode"
++            values["module_path"] = (
++                "model.layers.0.linear_attn" if gdn else "model.layers.1.self_attention"
++            )
++            values["forward_arguments"] = (
++                ("hidden_states", "forward_batch")
++                if gdn
++                else ("positions", "hidden_states", "forward_batch")
++            )
++        return values
++
++    def build_config(self, config, collection, inputs=None):
++        config = copy.deepcopy(config)
++        cfg = config["text_config"]
++        tp = int(inputs["tp_size"])
++        cfg.update(
++            num_hidden_layers=2,
++            full_attention_interval=2,
++            layer_types=["linear_attention", "full_attention"],
++            mtp_num_hidden_layers=0,
++        )
++        for field in (
++            "num_attention_heads",
++            "linear_num_key_heads",
++            "linear_num_value_heads",
++            "intermediate_size",
++        ):
++            cfg[field] //= tp
++        cfg["num_key_value_heads"] = max(1, int(cfg["num_key_value_heads"]) // tp)
++        cfg["hidden_size"] = int(inputs["hidden_size"])
++        if collection.name == "ffn_module":
++            cfg["intermediate_size"] = int(inputs["intermediate_size"]) // tp
++        elif collection.name.startswith("gdn_"):
++            cfg.update(
++                linear_num_key_heads=int(inputs["num_heads"]),
++                linear_num_value_heads=int(inputs["num_value_heads"]),
++                linear_key_head_dim=int(inputs["head_dim"]),
++                linear_value_head_dim=int(inputs["value_head_dim"]),
++                linear_conv_kernel_dim=int(inputs["conv_kernel_size"]),
++            )
++        else:
++            cfg.update(
++                num_attention_heads=int(inputs["num_heads"]),
++                num_key_value_heads=int(inputs["num_kv_heads"]),
++                head_dim=int(inputs["head_dim"]),
++            )
++        cfg.pop("quantization_config", None)
++        config["language_only"] = True
++        config.pop("quantization_config", None)
++        return config
++
++    def model_overrides(self, collection, inputs):
++        from simopus.sdk.collector.sglang.attention.mla_module_bench import (
++            load_bundled_config,
++        )
++
++        cfg = self.build_config(
++            load_bundled_config(str(self.model)), collection, inputs
++        )["text_config"]
++        return {
++            "text_config": {
++                key: cfg[key]
++                for key in (
++                    "num_attention_heads",
++                    "num_key_value_heads",
++                    "linear_num_key_heads",
++                    "linear_num_value_heads",
++                    "intermediate_size",
++                    "layer_types",
++                    "hidden_size",
++                    "head_dim",
++                    "linear_key_head_dim",
++                    "linear_value_head_dim",
++                    "linear_conv_kernel_dim",
++                )
++            },
++            "language_only": True,
++        }
++
++    def server_args(self, collection, inputs, config):
++        batch = int(inputs["batch_size"])
++        return {
++            "attention_backend": "aiter",
++            "page_size": self.kv_page_size,
++            "mamba_backend": "triton",
++            "max_running_requests": batch,
++            "max_mamba_cache_size": batch,
++            "dtype": "bfloat16",
++            "language_only": True,
++            "mamba_ssm_dtype": "float32",
++            "random_seed": 42,
++        }
++
++    def check_point(self, collection, inputs):
++        if (
++            inputs.get("quant", "bfloat16") != "bfloat16"
++            or inputs.get("attn_dtype", "bfloat16") != "bfloat16"
++        ):
++            raise ValueError("this native dense-hybrid module provider measures BF16")
++        expected = {
++            "kv_cache_dtype": "bfloat16",
++            "conv_state_dtype": "bfloat16",
++            "temporal_state_dtype": "float32",
++        }
++        for field, dtype in expected.items():
++            if field in inputs and inputs[field] != dtype:
++                raise ValueError(
++                    f"this native dense-hybrid provider requires {field}={dtype}"
++                )
++        if collection.name != "ffn_module":
++            from simopus.sdk.collector.sglang.attention.mla_module_bench import (
++                load_bundled_config,
++            )
++
++            # An attention row stores no geometry: a prediction takes it from the model.
++            # So a point is measured at the geometry of the bundled configuration only.
++            cfg = load_bundled_config(str(self.model))["text_config"]
++            for field, size in module_geometry(
++                cfg, collection.name, int(inputs["tp_size"])
++            ).items():
++                if inputs.get(field) is None or int(inputs[field]) != size:
++                    raise ValueError(
++                        f"{collection.name}: {field}={inputs.get(field)!r} differs from "
++                        f"{size}, which the configuration of {self.model} determines"
++                    )
++
++    def kv_token_floor(self, collection, inputs):
++        return 0
++
++    def before_load(self, collection, inputs):
++        import torch
++
++        torch.manual_seed(42)
++
++    def after_load(self, target, collection):
++        pass
++
++    def before_graph(self, module, collection, inputs):
++        pass
++
++
++ADAPTERS = (Qwen38_27B,)
+diff --git a/src/simopus/sdk/collector/sglang/attention/hybrid_module.py b/src/simopus/sdk/collector/sglang/attention/hybrid_module.py
+new file mode 100644
+index 0000000..bfd1e63
+--- /dev/null
++++ b/src/simopus/sdk/collector/sglang/attention/hybrid_module.py
+@@ -0,0 +1,153 @@
++"""Native hybrid decoder modules on the standard lightweight SGLang runner.
++
++The CollectionAdapter selects a native callable and its arguments. The task owns request
++allocation, forward metadata and eager/Graph timing. No model formula lives here.
++"""
++
++from __future__ import annotations
++
++from contextlib import ExitStack
++from typing import Any
++
++from simopus.sdk.collector.execution.native_environment import native_source_environment
++from simopus.sdk.collector.sglang.attention.mla_module_bench import (
++    MAX_CHUNKED_PREFILL_TOKENS,
++    resolve_module,
++)
++from simopus.sdk.collector.sglang.attention.module_runtime import (
++    ModuleRuntime,
++    import_forward_context,
++)
++from simopus.sdk.collector.tasks.simple import Prepared
++
++
++def _prime_decode(runtime, reqs, length, run):
++    """Populate the prefix in bounded native prefills, then merge its request state.
++
++    Only preparation is split. The returned batch still decodes every request
++    together against its complete prefix in the measured call.
++    """
++    import torch
++
++    from simopus.sdk.collector.sglang.runtime.runtime_limits import (
++        temporarily_chunked_alloc_extend,
++    )
++
++    budget = MAX_CHUNKED_PREFILL_TOKENS
++    width = max(1, budget // length)
++    tree_cache = runtime.tree_cache()
++    merged = None
++    for first in range(0, len(reqs), width):
++        group = reqs[first : first + width]
++        chunk = max(1, budget // len(group))
++        for start in range(0, length, chunk):
++            end = min(length, start + chunk)
++            for req in group:
++                runtime.set_extend_state(req, [1] * end, prefix_len=start)
++            schedule = runtime.schedule(group, tree_cache)
++            tokens = len(group) * (end - start)
++            with temporarily_chunked_alloc_extend(runtime.runner, tokens):
++                schedule.prepare_for_extend()
++            run(runtime.forward_batch(schedule), tokens)
++            slots = schedule.out_cache_loc.split([end - start] * len(group))
++            for req, new_slots in zip(group, slots, strict=True):
++                indices = new_slots.long()
++                req.prefix_indices = (
++                    torch.cat((req.prefix_indices, indices))
++                    if start
++                    else indices.clone()
++                )
++        if merged is None:
++            merged = schedule
++        else:
++            merged.merge_batch(schedule)
++    return merged
++
++
++def prepare(inputs, fixture) -> Prepared:
++    import torch
++
++    stack = ExitStack()
++    try:
++        stack.enter_context(native_source_environment(str(inputs["kernel_source"])))
++        batch, seq = int(inputs["batch_size"]), int(inputs.get("extend_len", 1))
++        prefix_len = int(inputs.get("prefix_len", 0))
++        runner, _ = fixture.acquire(inputs, [max(seq, prefix_len) + 1] * batch)
++        runner.req_to_token_pool.clear()
++        runner.token_to_kv_pool_allocator.clear()
++        stack.callback(runner.req_to_token_pool.clear)
++        stack.callback(runner.token_to_kv_pool_allocator.clear)
++        module = resolve_module(runner.model, str(inputs["module_path"]))
++        runtime = ModuleRuntime(runner)
++        reqs = [
++            runtime.request(
++                str(i),
++                [1] * max(seq, prefix_len, 1),
++                torch.empty(0, dtype=torch.int64),
++                max(seq, prefix_len, 1),
++            )
++            for i in range(batch)
++        ]
++        context_type, forward_context = import_forward_context()
++
++        def prepare_call(forward_batch, tokens):
++            values = {
++                "hidden_states": torch.randn(
++                    tokens,
++                    int(inputs["hidden_size"]),
++                    dtype=torch.bfloat16,
++                    device="cuda",
++                ),
++                "forward_batch": forward_batch,
++                "positions": forward_batch.positions,
++            }
++            arguments = tuple(values[name] for name in inputs["forward_arguments"])
++
++            def forward() -> Any:
++                with (
++                    torch.no_grad(),
++                    forward_context(context_type(attn_backend=runner.attn_backend)),
++                ):
++                    return module(*arguments)
++
++            return forward
++
++        if inputs["phase"] == "decode":
++
++            def run_prefix(forward_batch, tokens):
++                prepare_call(forward_batch, tokens)()
++                torch.cuda.synchronize()
++
++            schedule = _prime_decode(runtime, reqs, max(prefix_len, 1), run_prefix)
++            schedule.output_ids = torch.ones(batch, dtype=torch.int64, device="cuda")
++            schedule.prepare_for_decode()
++            forward = prepare_call(runtime.forward_batch(schedule), batch)
++        else:
++            from simopus.sdk.collector.sglang.runtime.runtime_limits import (
++                temporarily_chunked_alloc_extend,
++            )
++
++            schedule = runtime.schedule(reqs, runtime.tree_cache())
++            with temporarily_chunked_alloc_extend(runner, batch * seq):
++                schedule.prepare_for_extend()
++            forward = prepare_call(runtime.forward_batch(schedule), batch * seq)
++
++        # Native first-use/JIT work is outside both warmup timing and capture.
++        forward()
++        torch.cuda.synchronize()
++        return Prepared(
++            calls={"module": forward},
++            sync=torch.cuda.synchronize,
++            close=stack.close,
++            graph=inputs["exec_mode"] == "cuda_graph",
++            facts={
++                "measurement_scope": "one_rank_module",
++                "physical_tp_size": 1,
++                "logical_tp_size": int(inputs["tp_size"]),
++                "module_path": inputs["module_path"],
++                **fixture.facts,
++            },
++        )
++    except BaseException:
++        stack.close()
++        raise
+diff --git a/src/simopus/sdk/collector/sglang/requirements.py b/src/simopus/sdk/collector/sglang/requirements.py
+index 16fc816..69a7ffa 100644
+--- a/src/simopus/sdk/collector/sglang/requirements.py
++++ b/src/simopus/sdk/collector/sglang/requirements.py
+@@ -88,3 +88,60 @@ def calibration_memory(shape, *, environment, kernel_sources):
+             host_bytes=0,
+         ),
+     )
++
++
++def hybrid_module_memory(shape, *, environment, kernel_sources):
++    """Known native-module payload; companion runner and backend costs stay unknown."""
++    hidden = int(shape["hidden_size"])
++    batch = int(shape["batch_size"])
++    tokens = (
++        batch * int(shape.get("extend_len", 1))
++        if shape["phase"] == "prefill"
++        else batch
++    )
++    if "num_tokens" in shape:
++        local = int(shape["intermediate_size"]) // int(shape["tp_size"])
++        weights = 3 * hidden * local * 2
++        payload = 2 * tokens * (2 * hidden + 3 * local)
++    elif "num_value_heads" in shape:
++        keys = int(shape["num_heads"]) * int(shape["head_dim"])
++        values = int(shape["num_value_heads"]) * int(shape["value_head_dim"])
++        conv_width = 2 * keys + values
++        weights = 2 * (
++            hidden * (2 * keys + 3 * values + 2 * int(shape["num_value_heads"]))
++            + conv_width * int(shape["conv_kernel_size"])
++        )
++        state = batch * (
++            2 * conv_width * (int(shape["conv_kernel_size"]) - 1)
++            + 4
++            * int(shape["num_value_heads"])
++            * int(shape["head_dim"])
++            * int(shape["value_head_dim"])
++        )
++        payload = state + 2 * tokens * (2 * hidden + 2 * keys + 2 * values)
++    else:
++        query = int(shape["num_heads"]) * int(shape["head_dim"])
++        kv = int(shape["num_kv_heads"]) * int(shape["head_dim"])
++        weights = hidden * (3 * query + 2 * kv) * 2
++        cache = (
++            4
++            * batch
++            * max(int(shape.get("extend_len", 1)), int(shape.get("prefix_len", 0)))
++            * kv
++        )
++        payload = cache + 2 * tokens * (2 * hidden + 2 * query + 2 * kv)
++    return (
++        MemoryRequirement(
++            "native module payload",
++            weights + payload,
++            0,
++            "BF16 local module weights, principal tensors and its KV/recurrent state; a storage lower bound",
++            (
++                "companion dummy layers and embeddings",
++                "private host preparation",
++                "untimed prefill tensors used to initialize decode state",
++                "native workspaces and Graph pools",
++                "allocator headroom",
++            ),
++        ),
++    )

@@ -1,0 +1,112 @@
+---
+title: "SimOpus"
+sidebarTitle: "Home"
+description: "Model, predict and simulate LLM system performance, especially for agentic applications."
+mode: "wide"
+---
+
+<div className="simopus-home-intro">
+<div>
+
+<p className="simopus-intro-lead">Explore deployment choices before committing GPU capacity.</p>
+<p>Compare models, workloads and configurations on CPU with measured execution
+costs and serving models. Focus hardware experiments on promising choices.</p>
+<p><a href="/user">Choose a workflow</a> · <a href="/roadmap/product-direction">Project purpose and direction</a></p>
+
+</div>
+<Card title="From setup to Pareto plots" img="/assets/walkthrough-poster.svg" href="/examples#walkthrough">
+  Watch the recorded Kimi-K3 estimation and five V4.1-Flash serving runs
+  from the earlier CPU image.
+</Card>
+</div>
+
+## Start here
+
+<CardGroup cols={3}>
+  <Card title="Use SimOpus" icon="rocket" href="/user">
+    Choose a workflow, install its environment and run a first example.
+  </Card>
+  <Card title="Understand the architecture" icon="diagram-project" href="/developer/architecture/overview">
+    Follow model work through GPU collection, the PerfDB of measured costs, estimation and serving simulation.
+  </Card>
+  <Card title="Contribute" icon="code" href="/developer/sdk">
+    Add a model, an operation or a Collection under the design rules.
+  </Card>
+</CardGroup>
+
+## Quick start
+
+Run your first estimation with the Built-in Estimator on CPU. No GPU, ROCm or model weights are needed.
+The estimation reads measured costs: you need a PerfDB directory, the directory that holds
+`perfdb.sqlite`, with the collection runs that its recipe names.
+The released PerfDB (`perfdb.sqlite`, published with a SimOpus release and not part of the
+checkout) holds them.
+
+<Steps>
+  <Step title="Get the code and prepare your PerfDB">
+    Use Linux on x86-64 with Bash and Docker with BuildKit. Replace `<repository-url>` with the repository's clone URL.
+
+    ```bash
+    git clone <repository-url> SimOpus
+    cd SimOpus
+    ```
+
+    PerfDB is supplied through a separate [data release](https://github.com/ROCm/SimOpus/releases).
+    You can also use your own [collected measurements](/user/collector-guide).
+    The checkout has no ready-to-use measured PerfDB.
+    Set the absolute host directory that contains `perfdb.sqlite`:
+
+    ```bash
+    PERFDB_DIR="<path of perfDB>"
+    ```
+  </Step>
+  <Step title="Build the image and enter it">
+    Mount your PerfDB into the image. The build needs network access;
+    the image takes about 75 GB of disk, and about 100 GB while it is built.
+    The container has the checkout as its working directory and your PerfDB directory
+    mounted at `/perfdb`.
+
+    ```bash
+    docker build -f docker/Dockerfile -t simopus \
+      --build-arg SIMOPUS_IMAGE_SOURCE_COMMIT=$(git rev-parse HEAD) .
+    docker run --rm -it --user "$(id -u):$(id -g)" \
+      -v "$PWD":/workspace -w /workspace -v "$PERFDB_DIR":/perfdb simopus bash
+    ```
+  </Step>
+  <Step title="Run your first estimation">
+    The recipe names the collections it reads in `perfdb.collected_at`. Use a data release
+    that contains them, or set it to the matching completed collections of your own
+    database ([data setup](/user/built-in-estimator-setup#perfdb-directory)). Then run in the container:
+
+    ```bash
+    simopus estimator --run --recipe docs/examples/estimator/first-prediction/recipe.yaml --output results/examples/first-prediction
+    ```
+
+    Expect **one completed Kimi-K3 case** and a path to **`summary.csv`**.
+
+    Next: [understand this estimation and its result](/examples/estimator/first-prediction).
+    The [installation guide](/user/built-in-estimator-setup) covers environment checks;
+    [concepts and terms](/user/concepts) defines the abbreviations.
+  </Step>
+</Steps>
+
+<Accordion title="Explore a model without performance data">
+  In the same container, print a trace of a model's operations:
+
+  ```bash
+  simopus collector --list --model deepseek-ai/DeepSeek-R1 --view trace --tp 8 --ep 8 --isl 128 --format md
+  ```
+
+  `--tp` and `--ep` set tensor and expert parallelism across eight GPUs; `--isl`
+  is the input length in tokens.
+</Accordion>
+
+## How SimOpus works
+
+<a href="/developer/architecture/overview">
+  <img className="block dark:hidden" src="/assets/simopus-architecture.svg" alt="A shared model description connects GPU collection, SQLite PerfDB, CPU estimation and native serving simulation." />
+  <img className="hidden dark:block" src="/assets/simopus-architecture-dark.svg" alt="A shared model description connects GPU collection, SQLite PerfDB, CPU estimation and native serving simulation." />
+</a>
+
+[Explore the architecture](/developer/architecture/overview) ·
+[Read the introduction](/blog/introducing-simopus) · [See the roadmap](/roadmap)

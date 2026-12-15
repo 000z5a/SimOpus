@@ -1,0 +1,87 @@
+--- a/python/sglang/srt/entrypoints/http_server.py
++++ b/python/sglang/srt/entrypoints/http_server.py
+@@ -1,3 +1,4 @@
++# Modified by SimOpus.
+ # Copyright 2023-2024 SGLang Team
+ # Licensed under the Apache License, Version 2.0 (the "License");
+ # you may not use this file except in compliance with the License.
+@@ -21,6 +22,7 @@ import asyncio
+ import dataclasses
+ import logging
+ import os
++import socket
+ import ssl
+ import tempfile
+ import threading
+@@ -2627,6 +2629,7 @@ def _setup_and_run_http_server(
+     subprocess_watchdog: Optional[SubprocessWatchdog],
+     execute_warmup_func: Callable = _execute_server_warmup,
+     launch_callback: Optional[Callable[[], None]] = None,
++    http_socket: Optional[socket.socket] = None,
+ ):
+     """Set up global state, configure middleware, and run uvicorn.
+
+@@ -2702,6 +2705,11 @@ def _setup_and_run_http_server(
+                 f"keyfile={get_serving().ssl_keyfile}"
+             )
+
++        http_fd = http_socket.fileno() if http_socket is not None else None
++        if http_socket is not None and get_serving().enable_http2:
++            # Granian's Linux workers bind their own sockets in a SO_REUSEPORT group.
++            http_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
++
+         # Listen for HTTP requests
+         if get_serving().tokenizer_worker_num == 1:
+             if get_serving().enable_http2:
+@@ -2731,6 +2739,7 @@ def _setup_and_run_http_server(
+                 # Use Config/Server API for access to the SSLContext.
+                 config = uvicorn.Config(
+                     app,
++                    fd=http_fd,
+                     host=get_serving().host,
+                     port=get_serving().port,
+                     root_path=get_serving().fastapi_root_path,
+@@ -2774,6 +2783,7 @@ def _setup_and_run_http_server(
+                 server = uvicorn.Server(
+                     uvicorn.Config(
+                         app,
++                        fd=http_fd,
+                         host=get_serving().host,
+                         port=get_serving().port,
+                         root_path=get_serving().fastapi_root_path,
+@@ -2834,6 +2844,7 @@ def _setup_and_run_http_server(
+             else:
+                 uvicorn.run(
+                     "sglang.srt.entrypoints.http_server:app",
++                    fd=http_fd,
+                     host=get_serving().host,
+                     port=get_serving().port,
+                     root_path=get_serving().fastapi_root_path,
+@@ -2849,6 +2860,8 @@ def _setup_and_run_http_server(
+                     ssl_keyfile_password=get_serving().ssl_keyfile_password,
+                 )
+     finally:
++        if http_socket is not None:
++            http_socket.close()
+         if get_serving().tokenizer_worker_num > 1:
+             if multi_tokenizer_args_shm is not None:
+                 multi_tokenizer_args_shm.unlink()
+@@ -2918,6 +2931,12 @@ def launch_server(
+     1. The HTTP server, Engine, and TokenizerManager all run in the main process.
+     2. Inter-process communication is done through IPC (each process uses a different port) via the ZMQ library.
+     """
++    # Consume the launcher's bound HTTP socket before starting scheduler processes.
++    fd = os.environ.pop("SGLANG_HTTP_LISTEN_FD", None)
++    http_socket = socket.socket(fileno=int(fd)) if fd is not None else None
++    if http_socket is not None:
++        http_socket.set_inheritable(False)
++
+     # Launch subprocesses
+     (
+         tokenizer_manager,
+@@ -2955,4 +2974,5 @@ def launch_server(
+             subprocess_watchdog,
+             execute_warmup_func=execute_warmup_func,
+             launch_callback=launch_callback,
++            http_socket=http_socket,
+         )

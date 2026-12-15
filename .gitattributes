@@ -1,0 +1,9 @@
+# Git stores text with LF and checks it out with LF on every platform: bash in a container
+# reads scripts and their inputs from a mounted checkout, and collections depend on the
+# bytes of the text they read.
+* text=auto eol=lf
+
+# The files below keep their original bytes: Git converts nothing in them. A rule that names
+# a file type goes above these rules, because the last rule that matches a file decides.
+# Teaching patches retain the diff bytes produced by Git.
+docs/examples/model-support/qwen38/patches/*.patch -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab

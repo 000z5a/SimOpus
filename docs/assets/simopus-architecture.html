@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Follow how SimOpus connects native GPU measurements, PerfDB, CPU estimation and serving simulation.">
+  <title>SimOpus architecture</title>
+  <link rel="stylesheet" href="../fonts.css">
+  <link rel="stylesheet" href="../site-footer.css">
+  <script defer src="../site-footer.js" data-standalone></script>
+  <style id="diagram-theme">
+    #simopus-architecture {
+      --background: #f6f5f2; --foreground: #1b1916;
+      --red: #d7191f; --amber: #b86e00; --font-size-base: 16px;
+      color: var(--foreground); background: var(--background);
+      font-family: "DM Sans", "Segoe UI", system-ui, sans-serif;
+      font-size: 16px; line-height: 1.5;
+    }
+    #simopus-architecture[data-theme="dark"] {
+      --background: #0c0d0f; --foreground: #ece8e1;
+      --red: #ff4b4f; --amber: #f7b041;
+    }
+    .text-small { font-size: 14px; }
+    .text-muted { color: color-mix(in srgb, var(--foreground) 70%, var(--background)); }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+  <style id="diagram-style">
+    #simopus-architecture {
+      --estimate: var(--red);
+      --collect: var(--amber);
+      --trace-color: var(--estimate);
+      --edge: color-mix(in srgb, var(--foreground) 49%, var(--background));
+      --rule: color-mix(in srgb, var(--foreground) 17%, var(--background));
+      --face: color-mix(in srgb, var(--foreground) 4%, var(--background));
+      display: grid;
+      gap: calc(var(--font-size-base) * .75);
+      width: 100%;
+      max-width: 736px;
+      margin-inline: auto;
+    }
+    #simopus-architecture .arch-heading { padding-inline-end: 90px; }
+    #simopus-architecture .arch-controls { display: flex; align-items: center; flex-wrap: wrap; gap: calc(var(--font-size-base) * .5); }
+    #simopus-architecture .arch-scene { display: block; width: 100%; max-width: 736px; justify-self: center; overflow: visible; }
+    #simopus-architecture .arch-controls [data-step] { margin-inline-end: auto; }
+    #simopus-architecture .arch-scene text { fill: var(--foreground); font-family: inherit; }
+    #simopus-architecture .arch-scene .secondary { fill: color-mix(in srgb, var(--foreground) 70%, var(--background)); }
+    #simopus-architecture .arch-scene .medium { font-weight: 500; }
+    #simopus-architecture .arch-scene .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    #simopus-architecture .arch-scene .owner { fill: color-mix(in srgb, var(--foreground) 2%, var(--background)); stroke: var(--rule); stroke-width: 1; }
+    #simopus-architecture .arch-scene .plate { fill: var(--background); stroke: var(--edge); stroke-width: 1; }
+    #simopus-architecture .arch-scene .side { fill: color-mix(in srgb, var(--foreground) 6%, var(--background)); stroke: var(--edge); stroke-width: 1; }
+    #simopus-architecture .arch-scene .rule { stroke: var(--rule); stroke-width: 1; fill: none; }
+    #simopus-architecture .arch-scene .ink { stroke: var(--edge); stroke-width: 1.2; fill: none; }
+    #simopus-architecture .arch-scene .link { stroke: var(--edge); stroke-width: 1.15; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+    #simopus-architecture .arch-scene .plate,
+    #simopus-architecture .arch-scene .ink,
+    #simopus-architecture .arch-scene .link { transition: fill .25s ease, stroke .25s ease; }
+    #simopus-architecture .arch-scene .node.active .plate { fill: color-mix(in srgb, var(--trace-color) 9%, var(--background)); stroke: var(--trace-color); }
+    #simopus-architecture .arch-scene .node.active .ink { stroke: var(--trace-color); }
+    #simopus-architecture .arch-scene [data-component="plan"] .plate,
+    #simopus-architecture .arch-scene [data-component="gpu"] .plate { fill: color-mix(in srgb, var(--collect) 12%, var(--background)); }
+    #simopus-architecture .arch-scene [data-component="umd"] .plate,
+    #simopus-architecture .arch-scene [data-component="cost"] .plate { fill: color-mix(in srgb, var(--estimate) 10%, var(--background)); }
+    #simopus-architecture .arch-scene .node.active .plate { fill: color-mix(in srgb, var(--trace-color) 17%, var(--background)); }
+    #simopus-architecture .arch-scene .warm-surface { fill: color-mix(in srgb, var(--collect) 10%, var(--background)); stroke: var(--rule); stroke-width: 1; }
+    #simopus-architecture .arch-scene .cool-surface { fill: color-mix(in srgb, var(--estimate) 8%, var(--background)); stroke: var(--rule); stroke-width: 1; }
+    #simopus-architecture .arch-scene .warm-mark { fill: color-mix(in srgb, var(--collect) 35%, var(--background)); stroke: color-mix(in srgb, var(--collect) 60%, var(--background)); stroke-width: .8; }
+    #simopus-architecture .arch-scene .cool-mark { fill: color-mix(in srgb, var(--estimate) 30%, var(--background)); stroke: color-mix(in srgb, var(--estimate) 65%, var(--background)); stroke-width: .8; }
+    #simopus-architecture .arch-scene .link.active { stroke: var(--trace-color); stroke-width: 1.8; }
+    #simopus-architecture .arch-scene .packet { fill: var(--trace-color); pointer-events: none; }
+    #simopus-architecture .arch-scene .node.arrived .plate { animation: sa2-arrive .6s ease-out; }
+    #simopus-architecture .arch-scene .clock-hand { transform-origin: 0 0; transition: transform .65s ease; }
+    #simopus-architecture .arch-scene .node.costed .clock-hand { transform: rotate(150deg); }
+    @keyframes sa2-arrive { 0% {stroke-width:1} 35% {stroke-width:2.1} 100% {stroke-width:1} }
+    #simopus-architecture .arch-detail { min-height: calc(var(--font-size-base) * 2.8); }
+    #simopus-architecture [data-phase] { font-weight: 500; }
+    @media (prefers-reduced-motion: reduce) {
+      #simopus-architecture .arch-scene .packet { display: none; }
+      #simopus-architecture .arch-scene .plate,
+      #simopus-architecture .arch-scene .ink,
+      #simopus-architecture .arch-scene .link,
+      #simopus-architecture .arch-scene .clock-hand { animation: none !important; transition: none; }
+    }
+    </style>
+  <style>
+    :root { color-scheme: light dark; }
+    body { margin: 0; background: #f6f5f2; color: #1b1916; font-family: "DM Sans", "Segoe UI", system-ui, sans-serif; }
+    html[data-theme="dark"] body { background: #0c0d0f; color: #ece8e1; }
+    .architecture-page { padding: 28px 20px 36px; }
+    header { max-width: 736px; margin: 0 auto 28px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    nav { display: flex; gap: 20px; font-size: 14px; }
+    a { color: inherit; text-underline-offset: 4px; }
+    h1 { font-size: 28px; letter-spacing: -.035em; line-height: 1.2; margin: 0 0 6px; font-weight: 650; }
+    button { font: inherit; cursor: pointer; border: 1px solid #b8bec4; background: transparent; color: inherit; border-radius: 8px; padding: 6px 12px; font-size: 14px; }
+    button:disabled { opacity: .4; cursor: default; }
+    button:hover:not(:disabled) { background: color-mix(in srgb, currentColor 8%, transparent); }
+    button:focus-visible, a:focus-visible { outline: 2px solid #b86e00; outline-offset: 4px; }
+    .btn-primary { background: var(--foreground); color: var(--background); border-color: var(--foreground); }
+    .btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--foreground) 85%, var(--background)); }
+    .arch-heading { padding-inline-end: 0 !important; }
+    .arch-detail { min-height: 72px !important; }
+    @media (max-width: 480px) { .architecture-page { padding: 20px 14px 28px; } nav { gap: 12px; } }
+  </style>
+</head>
+<body>
+<div class="architecture-page">
+  <header>
+    <nav aria-label="Related documentation"><a href="../developer/architecture/overview/">Architecture guide</a><a href="simopus-architecture.svg">Static diagram</a></nav>
+    <button type="button" data-theme-toggle>Dark theme</button>
+  </header>
+  <main id="simopus-architecture">
+  <h1 class="arch-heading">SimOpus architecture</h1>
+  <div class="arch-controls" role="group" aria-label="Architecture playback">
+    <span class="text-small tabular-nums" data-step>Overview</span>
+    <button type="button" class="btn btn-ghost" data-action="previous" aria-label="Previous step">Previous</button>
+    <button type="button" class="btn btn-primary" data-action="play" aria-pressed="false">Play</button>
+    <button type="button" class="btn" data-action="next" aria-label="Next step">Next</button>
+  </div>
+  <div class="arch-detail" aria-live="polite" aria-atomic="true">
+    <span class="medium" data-phase>One model description. Two connected workflows.</span>
+    <span data-detail> GPU measurements provide reusable costs for CPU estimation and serving simulation.</span>
+  </div>
+  <svg class="arch-scene" role="img" aria-labelledby="sa2-title sa2-description">
+    <title id="sa2-title">One model description connects GPU measurement and CPU performance studies</title>
+    <desc id="sa2-description">The public SimOpus SDK contains Collector, PerfDB and Estimator. UMD, inside Estimator, derives CollectPlan and binds model work for prediction. Collector measures native execution on AMD GPUs and writes compatible measurements to PerfDB. Estimator queries PerfDB and composes execution costs. Its built-in system model returns static and prefill/decode estimates. An external Framework Simulator uses the SDK costs with its native scheduler, cache and virtual clock; AgentX Harness supplies workload requests and dependencies. Results can be analyzed or published as verified Dashboard snapshots. CLI workflows and Python applications call the public SDK.</desc>
+  </svg>
+  <div class="text-small text-muted">GPU measurement → stored costs · CPU estimation / simulation · Motion shows flow, not elapsed time.</div>
+  
+    <noscript><p>Playback needs JavaScript. <a href="simopus-architecture.svg">Open the static diagram</a>.</p></noscript>
+  </main>
+</div>
+  <script>
+    const storedTheme = () => { try { return localStorage.getItem('simopus-theme'); } catch { return null; } };
+    const systemTheme = matchMedia('(prefers-color-scheme: dark)');
+    const themeButton = document.querySelector('[data-theme-toggle]');
+    function applyTheme(mode) {
+      document.documentElement.dataset.theme = mode;
+      document.getElementById('simopus-architecture').dataset.theme = mode;
+      themeButton.textContent = mode === 'dark' ? 'Light theme' : 'Dark theme';
+    }
+    applyTheme(storedTheme() || (systemTheme.matches ? 'dark' : 'light'));
+    themeButton.addEventListener('click', () => {
+      const mode = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(mode);
+      try { localStorage.setItem('simopus-theme', mode); } catch {}
+    });
+    systemTheme.addEventListener('change', () => { if (!storedTheme()) applyTheme(systemTheme.matches ? 'dark' : 'light'); });
+    window.addEventListener('storage', event => { if (event.key === 'simopus-theme') applyTheme(storedTheme() || (systemTheme.matches ? 'dark' : 'light')); });
+
+  (() => {
+    const root = document.getElementById('simopus-architecture');
+    const scene = root.querySelector('.arch-scene');
+    const previous = root.querySelector('[data-action="previous"]');
+    const play = root.querySelector('[data-action="play"]');
+    const next = root.querySelector('[data-action="next"]');
+    const stepLabel = root.querySelector('[data-step]');
+    const phaseLabel = root.querySelector('[data-phase]');
+    const detailLabel = root.querySelector('[data-detail]');
+    const NS = 'http://www.w3.org/2000/svg';
+    const phases = [
+      {title: 'One model description. Two connected workflows.', detail: 'GPU measurements provide reusable costs for CPU estimation and serving simulation.', nodes: [], edges: []},
+      {title: 'Shared model work', detail: 'Model and workload inputs meet at UMD; it derives CollectPlan and binds the work to price.', nodes: ['inputs','umd', 'plan', 'cost'], edges: ['input', 'input-runtime', 'requirements', 'bind']},
+      {title: 'Collect on the target GPU', detail: 'Collector measures the selected native execution and writes compatible facts to PerfDB.', nodes: ['plan', 'gpu', 'db'], edges: ['measure', 'store']},
+      {title: 'Estimate on CPU', detail: 'Estimator binds the work, queries matching measurements and composes execution costs.', nodes: ['umd', 'db', 'cost'], edges: ['bind', 'lookup']},
+      {title: 'Built-in estimates', detail: 'A simplified Static / PD system model turns execution costs into configuration studies.', nodes: ['cost', 'builtin', 'study'], edges: ['system', 'estimates']},
+      {title: 'End-to-end serving simulation', detail: 'AgentX supplies requests; the native engine schedules them and advances virtual time using SDK costs.', nodes: ['cost', 'harness', 'simulator'], edges: ['requests', 'query', 'cost-return', 'feedback']},
+      {title: 'Inspect and compare results', detail: 'Analyze each result in its declared scope; Dashboard displays verified result snapshots.', nodes: ['study', 'simulator', 'dashboard'], edges: ['static-results', 'simulation-results', 'snapshots']}
+    ];
+    const flowSequences=[[],[['input','input-runtime'],['requirements','bind']],[['measure'],['store']],[['bind','lookup']],[['system'],['estimates']],[['requests'],['query'],['cost-return'],['feedback']],[['static-results','simulation-results'],['snapshots']]];
+    const flowTargets={input:'umd','input-runtime':'umd',requirements:'plan',bind:'cost',measure:'gpu',store:'db',lookup:'cost',system:'builtin',estimates:'study',requests:'simulator',query:'cost','cost-return':'simulator',feedback:'harness',snapshots:'dashboard'};
+    let phase = 0;
+    let timer = null;
+    let raf = null;
+    let nodes = {};
+    let edges = {};
+    let routes = {};
+    let overlay;
+    let lastWidth = 0;
+    const hasAnimationFrames = typeof requestAnimationFrame === 'function' && typeof cancelAnimationFrame === 'function';
+    const requestFrame = callback => hasAnimationFrames ? requestAnimationFrame(callback) : setTimeout(callback, 16);
+    const cancelFrame = handle => { if(handle !== null) { if(hasAnimationFrames) cancelAnimationFrame(handle); else clearTimeout(handle); } };
+    function element(tag, attrs = {}, parent = scene, text) {
+      const node = document.createElementNS(NS, tag);
+      for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, String(value));
+      if (text !== undefined) node.textContent = text;
+      parent.appendChild(node);
+      return node;
+    }
+    function line(x1, y1, x2, y2, parent, cls = 'rule') {
+      return element('line', {x1, y1, x2, y2, class: cls}, parent);
+    }
+    function text(x, y, value, parent, cls = '', anchor = 'start') {
+      return element('text', {x, y, class: cls, 'text-anchor': anchor}, parent, value);
+    }
+    function paragraph(x, y, content, maxWidth, parent, cls = '') {
+      let size = 16;
+      try {
+        const measured = typeof getComputedStyle === 'function' ? parseFloat(getComputedStyle(scene).fontSize) : NaN;
+        if(Number.isFinite(measured) && measured > 0) size = measured;
+      } catch (_) {}
+      const measure = value => Array.from(value).reduce((sum, char) => {
+        const units = /\s/.test(char) ? .34 : /[ilI.,:;'!|]/.test(char) ? .29 : /[MW@%&]/.test(char) ? .98 : /[A-Z0-9]/.test(char) ? .7 : char.charCodeAt(0)>255 ? 1 : .59;
+        return sum + units * size;
+      },0);
+      const words = content.split(' ');
+      const result = [];
+      let current = '';
+      for (const word of words) {
+        const candidate = current ? `${current} ${word}` : word;
+        if (current && measure(candidate) > maxWidth) {
+          result.push(current); current = word;
+        } else current = candidate;
+      }
+      if (current) result.push(current);
+      const lead = size * 1.45;
+      result.forEach((value, i) => text(x, y + lead * i, value, parent, cls));
+      return result.length * lead;
+    }
+    function group(id) {
+      const node = element('g', {class: 'node', 'data-component': id});
+      nodes[id] = node;
+      return node;
+    }
+    function edge(id, d, twoWay = false, arrow = true) {
+      const route = roundedRoute(routePoints(d).points);
+      const attrs = {d:route.d, class: 'link', 'data-arrow': String(arrow), 'data-flow':id, 'data-points':JSON.stringify(route.points)};
+      if(arrow) attrs['marker-end'] = 'url(#sa2-arrow)';
+      if (twoWay) attrs['marker-start'] = 'url(#sa2-arrow)';
+      const node = element('path', attrs, edgeLayer);
+      edges[id] = node;
+      routes[id] = route;
+      return node;
+    }
+    function routePoints(d) {
+      const tokens = d.match(/[MHV]|-?\d+(?:\.\d+)?/g) || [];
+      const points = [];
+      let x = 0, y = 0, index = 0, length = 0;
+      while(index < tokens.length) {
+        const command = tokens[index++], oldX = x, oldY = y;
+        if(command === 'M') { x = Number(tokens[index++]); y = Number(tokens[index++]); }
+        else if(command === 'H') x = Number(tokens[index++]);
+        else if(command === 'V') y = Number(tokens[index++]);
+        if(points.length) length += Math.abs(x-oldX) + Math.abs(y-oldY);
+        points.push({x,y});
+      }
+      return {points,length};
+    }
+    function pointOnRoute(route, distance) {
+      for(let i = 1; i < route.points.length; i++) {
+        const a = route.points[i-1], b = route.points[i];
+        const segment = Math.hypot(b.x-a.x,b.y-a.y);
+        if(segment > 0 && distance <= segment) {
+          const t = distance / segment;
+          return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};
+        }
+        distance -= segment;
+      }
+      return route.points[route.points.length-1] || {x:0,y:0};
+    }
+    function roundedRoute(source) {
+      const points=source.filter((p,i)=>!i||p.x!==source[i-1].x||p.y!==source[i-1].y);
+      const samples=[], commands=[];
+      const add=p=>samples.push({x:Math.round(p.x*100)/100,y:Math.round(p.y*100)/100});
+      const pair=p=>`${Math.round(p.x*100)/100} ${Math.round(p.y*100)/100}`;
+      if(!points.length) return {d:'',points:[],length:0};
+      add(points[0]);commands.push('M'+pair(points[0]));
+      for(let i=1;i<points.length-1;i++) {
+        const a=points[i-1],b=points[i],c=points[i+1];
+        const first=Math.hypot(b.x-a.x,b.y-a.y),second=Math.hypot(c.x-b.x,c.y-b.y);
+        const radius=Math.min(9,first*.45,second*.45);
+        const before={x:b.x+(a.x-b.x)*radius/first,y:b.y+(a.y-b.y)*radius/first};
+        const after={x:b.x+(c.x-b.x)*radius/second,y:b.y+(c.y-b.y)*radius/second};
+        commands.push('L'+pair(before),'Q'+pair(b)+' '+pair(after));add(before);
+        for(let j=1;j<=8;j++) {
+          const t=j/8,u=1-t;
+          add({x:u*u*before.x+2*u*t*b.x+t*t*after.x,y:u*u*before.y+2*u*t*b.y+t*t*after.y});
+        }
+      }
+      if(points.length>1){commands.push('L'+pair(points[points.length-1]));add(points[points.length-1]);}
+      const length=samples.reduce((sum,p,i)=>i?sum+Math.hypot(p.x-samples[i-1].x,p.y-samples[i-1].y):0,0);
+      return {d:commands.join(' '),points:samples,length};
+    }
+    function clearChildren(parent) {
+      while(parent.firstChild) parent.removeChild(parent.firstChild);
+    }
+    function documentShape(parent, x, y, w, h, rows = 3) {
+      const fold=Math.min(13,w*.25),corner=Math.min(7,w*.15),depth=Math.min(5,w*.04);
+      element('rect',{x:x+depth,y:y+depth,width:w,height:h,rx:corner,class:'side'},parent);
+      element('path', {d: `M${x+corner} ${y}H${x+w-fold}L${x+w} ${y+fold}V${y+h-corner}Q${x+w} ${y+h} ${x+w-corner} ${y+h}H${x+corner}Q${x} ${y+h} ${x} ${y+h-corner}V${y+corner}Q${x} ${y} ${x+corner} ${y}Z`, class:'plate'}, parent);
+      element('path', {d: `M${x+w-fold} ${y}V${y+fold}H${x+w}`, class:'ink'}, parent);
+      for (let i = 0; i < rows; i++) {
+        element('rect',{x:x+13,y:y+19+i*14,width:5,height:5,rx:1.4,class:'warm-mark'},parent);
+        line(x+25,y+22+i*14,x+w-16-(i%2)*12,y+22+i*14,parent);
+      }
+    }
+    function modelGraph(parent, x, y, w = 144) {
+      const points = [[0,24],[w*.35,0],[w*.35,48],[w*.72,12],[w*.72,40],[w,24]];
+      const links = [[0,1],[0,2],[1,3],[1,4],[2,4],[3,5],[4,5]];
+      links.forEach(([a,b]) => {
+        const p=points[a],q=points[b],mid=(p[0]+q[0])*.5;
+        element('path',{d:`M${x+p[0]} ${y+p[1]}C${x+mid} ${y+p[1]} ${x+mid} ${y+q[1]} ${x+q[0]} ${y+q[1]}`,class:'ink'},parent);
+      });
+      points.forEach(([a,b],i) => {
+        element('circle',{cx:x+a,cy:y+b,r:8,class:'plate'},parent);
+        element('circle',{cx:x+a,cy:y+b,r:i===0||i===5?3.3:2.6,class:'cool-mark'},parent);
+      });
+    }
+    function workloadGraph(parent,x,y,w=100) {
+      const p=[[0,26],[w*.53,5],[w*.53,47],[w,26]];
+      [[0,1],[0,2],[1,3],[2,3]].forEach(([a,b])=>{
+        const mid=(p[a][0]+p[b][0])/2;
+        element('path',{d:`M${x+p[a][0]} ${y+p[a][1]}C${x+mid} ${y+p[a][1]} ${x+mid} ${y+p[b][1]} ${x+p[b][0]} ${y+p[b][1]}`,class:'ink'},parent);
+      });
+      p.forEach(([xx,yy])=>{
+        element('rect',{x:x+xx-12,y:y+yy-9,width:24,height:18,rx:5,class:'plate'},parent);
+        line(x+xx-6,y+yy-2,x+xx+6,y+yy-2,parent);
+        line(x+xx-6,y+yy+3,x+xx+2,y+yy+3,parent);
+      });
+    }
+    function chip(parent, x, y, w = 96, h = 58) {
+      element('rect',{x:x+4,y:y+5,width:w,height:h,rx:9,class:'side'},parent);
+      element('rect',{x,y,width:w,height:h,rx:9,class:'plate'},parent);
+      for(let i=1;i<7;i++) {
+        const xx=x+(w/7)*i;
+        line(xx,y-7,xx,y,parent,'ink'); line(xx,y+h,xx,y+h+7,parent,'ink');
+      }
+      for(let i=1;i<4;i++) {
+        const yy=y+(h/4)*i;
+        line(x-7,yy,x,yy,parent,'ink'); line(x+w,yy,x+w+7,yy,parent,'ink');
+      }
+      const dx=x+w*.19,dy=y+h*.18,dw=w*.62,dh=h*.64;
+      element('rect',{x:dx,y:dy,width:dw,height:dh,rx:5,class:'warm-surface'},parent);
+      for(let i=0;i<3;i++) for(let j=0;j<2;j++) element('rect',{x:dx+7+i*(dw-18)/3,y:dy+6+j*(dh-12)/2,width:(dw-24)/3,height:(dh-17)/2,rx:2,class:'warm-mark'},parent);
+      [[x+6,y+7],[x+w-6,y+7],[x+6,y+h-7],[x+w-6,y+h-7]].forEach(([cx,cy])=>element('circle',{cx,cy,r:1.4,fill:'var(--edge)'},parent));
+    }
+    function database(parent, x, y, w = 152, h = 105, labels = true) {
+      const r = 14;
+      element('ellipse',{cx:x+w/2+3,cy:y+h-3,rx:w/2,ry:r,fill:'var(--face)'},parent);
+      element('path',{d:`M${x} ${y+r}V${y+h-r}C${x} ${y+h+r/2} ${x+w} ${y+h+r/2} ${x+w} ${y+h-r}V${y+r}Z`,class:'plate'},parent);
+      element('ellipse',{cx:x+w/2,cy:y+r,rx:w/2,ry:r,class:'plate'},parent);
+      for(let i=0;i<3;i++) {
+        const yy=y+43+i*23;
+        if(yy+5>y+h-10) break;
+        line(x+13,yy+7,x+w-13,yy+7,parent);
+        if(labels) {
+          element('circle',{cx:x+16,cy:yy-4,r:2.2,fill:'var(--edge)'},parent);
+          text(x+26,yy,['operator','module','stage'][i],parent,'text-small secondary');
+          line(x+w-32,yy-4,x+w-15,yy-4,parent);
+        }
+      }
+    }
+    function composer(parent, x, y, w = 196, labels = true) {
+      const gap = w/3,half=gap/2;
+      ['Bind','Query','Compose'].forEach((label,i)=> {
+        const xx=x+i*gap;
+        if(i<2) line(xx+half+14,y+19,xx+gap+half-14,y+19,parent,'ink');
+        element('circle',{cx:xx+half,cy:y+19,r:14,class:'plate'},parent);
+        if(i===0) { line(xx+half-6,y+19,xx+half+6,y+19,parent,'ink'); line(xx+half,y+13,xx+half,y+25,parent,'ink'); }
+        if(i===1) element('circle',{cx:xx+half,cy:y+19,r:5,class:'ink'},parent);
+        if(i===2) { line(xx+half-6,y+15,xx+half+6,y+15,parent,'ink'); line(xx+half-6,y+23,xx+half+6,y+23,parent,'ink'); }
+        if(labels) text(xx+half,y+53,label,parent,'text-small','middle');
+      });
+    }
+    function estimates(parent, x, y, w = 190) {
+      documentShape(parent,x,y,w,110,0);
+      ['Latency','Throughput','Cost breakdown'].forEach((label,i)=> {
+        element('circle',{cx:x+17,cy:y+27+i*28,r:3,class:'cool-mark'},parent);
+        text(x+29,y+31+i*28,label,parent,'text-small');
+        line(x+w-34,y+27+i*28,x+w-15,y+27+i*28,parent);
+      });
+    }
+    function dashboard(parent, x, y, w = 170) {
+      element('rect',{x:x+3,y:y+4,width:w,height:48,rx:7,class:'side'},parent);
+      element('rect',{x,y,width:w,height:48,rx:7,class:'plate'},parent);
+      line(x,y+12,x+w,y+12,parent);
+      [8,14,20].forEach(xx=>element('circle',{cx:x+xx,cy:y+6,r:1.5,fill:'var(--edge)'},parent));
+      line(x+10,y+21,x+10,y+39,parent);line(x+10,y+39,x+70,y+39,parent);
+      element('path',{d:`M${x+15} ${y+35}L${x+30} ${y+25}L${x+46} ${y+29}L${x+63} ${y+21}`,class:'ink'},parent);
+      for(let i=0;i<3;i++) line(x+86,y+22+i*8,x+w-12,y+22+i*8,parent);
+    }
+    let edgeLayer;
+    let backgroundLayer;
+    function draw() {
+      let measuredWidth = scene.clientWidth || root.clientWidth || 736;
+      try { measuredWidth = scene.getBoundingClientRect().width || measuredWidth; } catch (_) {}
+      const width = Math.max(240, Math.round(measuredWidth));
+      if(width === lastWidth) return;
+      lastWidth = width;
+      cancelFrame(raf);
+      Array.from(scene.children).forEach(node=>{
+        if(['g','defs'].includes(node.tagName.toLowerCase())) scene.removeChild(node);
+      });
+      nodes = {}; edges = {}; routes = {};
+      const defs = element('defs');
+      const normal = element('marker',{id:'sa2-arrow',viewBox:'0 0 9 10',refX:8,refY:5,markerWidth:9,markerHeight:10,markerUnits:'userSpaceOnUse',orient:'auto-start-reverse'},defs);
+      element('path',{d:'M1 1L8 5L1 9',fill:'none',stroke:'var(--edge)','stroke-width':1.1},normal);
+      const active = element('marker',{id:'sa2-arrow-active',viewBox:'0 0 9 10',refX:8,refY:5,markerWidth:9,markerHeight:10,markerUnits:'userSpaceOnUse',orient:'auto-start-reverse'},defs);
+      element('path',{d:'M1 1L8 5L1 9',fill:'none',stroke:'var(--trace-color)','stroke-width':1.5},active);
+      backgroundLayer = element('g',{'aria-hidden':'true'});
+      edgeLayer = element('g',{'aria-hidden':'true'});
+      if(width >= 680) wide(width); else narrow(width);
+      overlay = element('g',{'aria-hidden':'true'});
+      update(false);
+    }
+    function wide(w) {
+      const C=32, D=Math.round(w*.359), E=Math.round(w*.652), ew=w-E-28;
+      const dbw=150, cx=E+4+ew*.5;
+      scene.setAttribute('viewBox',`0 0 ${w} 944`);scene.setAttribute('height','944');
+      const backdrop=backgroundLayer;
+      element('rect',{x:8,y:125,width:w-16,height:448,rx:17,class:'owner'},backdrop);
+      element('rect',{x:23,y:114,width:238,height:22,fill:'var(--background)'},backdrop);
+      text(32,130,'Public API · simopus.sdk',backdrop,'medium mono');
+      text(D+16,130,'CLI workflows · Python apps · adapters',backdrop,'text-small secondary');
+      text(C,159,'Collector',backdrop,'medium');
+      text(C,179,'GPU measurement',backdrop,'text-small secondary');
+      text(D,159,'PerfDB',backdrop,'medium');
+      text(D,179,'Compatible measured costs',backdrop,'text-small secondary');
+      text(E+8,159,'Estimator',backdrop,'medium');
+      text(E+8,179,'CPU modeling',backdrop,'text-small secondary');
+      const inputs=group('inputs');
+      function inputObject(x,y,width,title,detail,model=false) {
+        element('rect',{x:x+3,y:y+4,width,height:64,rx:11,class:'side'},inputs);
+        element('rect',{x,y,width,height:64,rx:11,class:'plate'},inputs);
+        if(model) {
+          documentShape(inputs,x+14,y+16,23,30,0);
+          line(x+20,y+28,x+31,y+28,inputs);line(x+20,y+34,x+31,y+34,inputs);
+        } else {
+          [0,1,2].forEach(i=>{
+            line(x+13,y+22+i*10,x+34,y+22+i*10,inputs,'ink');
+            element('circle',{cx:x+19+(i%2)*10,cy:y+22+i*10,r:2.5,class:'plate'},inputs);
+          });
+        }
+        text(x+47,y+27,title,inputs,'medium');
+        text(x+47,y+48,detail,inputs,'text-small secondary');
+      }
+      inputObject(C,15,D+dbw-C-12,'Workload + deployment','Lengths · batch · layout · target stack');
+      inputObject(E+8,15,ew-8,'Model configuration','Geometry · family',true);
+      const workloadPort=(C+D+dbw-12)*.5;
+      edge('input',`M${cx} 88V194`);
+      edge('input-runtime',`M${workloadPort} 88V108H${cx}` ,false,false);
+      element('circle',{cx,cy:108,r:2.6,fill:'var(--edge)'},backdrop);
+      const umd=group('umd');
+      element('rect',{x:E+8,y:204,width:ew-8,height:114,rx:13,class:'plate'},umd);
+      text(E+20,230,'Unified Model Description',umd,'text-small medium');
+      modelGraph(umd,cx-73,250,146);
+      const plan=group('plan');
+      const px=C+24,py=225,pw=142;
+      documentShape(plan,px,py,pw,99,0);
+      text(px+14,py+27,'CollectPlan',plan,'medium');
+      [0,1,2].forEach(i=>{
+        element('rect',{x:px+14,y:py+41+i*18,width:6,height:6,rx:1.5,class:'warm-mark'},plan);
+        text(px+28,py+47+i*18,['operations','shapes','realization'][i],plan,'text-small secondary');
+      });
+      const gpu=group('gpu');
+      chip(gpu,px+pw*.5-58,377,116,72);
+      text(C+8,477,'Native execution',gpu,'medium');
+      text(C+8,499,'Operators · modules · stages',gpu,'text-small secondary');
+      text(C+8,548,'Measured on AMD GPUs',gpu,'text-small secondary');
+      const db=group('db');
+      database(db,D,350,dbw,112,true);
+      text(D,499,'GPU · stack · precision',db,'text-small secondary');
+      text(D,548,'Reusable execution costs',db,'text-small secondary');
+      const cost=group('cost');
+      element('rect',{x:E+8,y:354,width:ew-8,height:98,rx:13,class:'plate'},cost);
+      composer(cost,cx-93,362,186);
+      text(E+20,439,'Forward / stage costs',cost,'text-small secondary');
+      const builtin=group('builtin');
+      element('rect',{x:E+8,y:489,width:ew-8,height:39,rx:10,class:'plate'},builtin);
+      text(E+20,514,'Static / PD system model',builtin,'text-small');
+      text(E+8,552,'Independent resource / KV API',builtin,'text-small secondary');
+      edge('requirements',`M${E-2} 264H${px+pw+11}`);
+      text(D+3,245,'Same model work',backdrop,'text-small secondary');
+      edge('bind',`M${cx} 329V344`);
+      edge('measure',`M${px+pw*.5} 339V360`);
+      edge('store',`M${C+170} 411H${D-12}`);
+      text(C+174,398,'write',backdrop,'text-small secondary');
+      edge('lookup',`M${D+dbw+10} 381H${E-2}`);
+      text(D+dbw+10,368,'lookup',backdrop,'text-small secondary');
+      edge('system',`M${cx} 462V479`);
+      const simGroup=element('g',{'aria-hidden':'true'});
+      text(C,621,'E2E serving simulation · CPU',simGroup,'medium');
+      const harness=group('harness');
+      text(C+2,653,'AgentX Harness',harness,'text-small medium');
+      workloadGraph(harness,C+30,685,95);
+      text(C+2,776,'Requests · dependencies',harness,'text-small secondary');
+      const simulator=group('simulator');
+      const sx=D, sw=180;
+      text(sx,653,'Framework Simulator',simulator,'text-small medium');
+      element('rect',{x:sx+3,y:679,width:sw,height:90,rx:12,class:'side'},simulator);
+      element('rect',{x:sx,y:675,width:sw,height:90,rx:12,class:'plate'},simulator);
+      text(sx+14,702,'Scheduler + cache',simulator,'text-small');
+      [0,1,2,3].forEach(i=>element('rect',{x:sx+14+i*23,y:714,width:17,height:10,rx:2.5,class:'cool-mark'},simulator));
+      text(sx+14,749,'Virtual clock',simulator,'text-small');
+      const clock=element('g',{transform:`translate(${sx+sw-27} 737)`},simulator);
+      element('circle',{cx:0,cy:0,r:14,class:'cool-surface'},clock);
+      element('path',{d:'M0 -9V0L7 4',class:'ink clock-hand'},clock);
+      text(sx,791,'Request timing · throughput',simulator,'text-small secondary');
+      edge('requests',`M${C+151} 711H${sx-10}`);
+      edge('feedback',`M${sx-10} 746V808H${C-14}V711H${C+6}`);
+      text(C+119,832,'completion feedback',simGroup,'text-small secondary');
+      const lane=E-22;
+      edge('query',`M${sx+sw+10} 700H${lane}V381H${E-2}`);
+      edge('cost-return',`M${E-2} 402H${lane+10}V744H${sx+sw+10}`);
+      text(E-8,596,'SDK work ↔ cost',simGroup,'text-small secondary');
+      const study=group('study');
+      text(E+8,621,'Built-in estimates · CPU',study,'medium');
+      estimates(study,cx-95,661,190);
+      text(cx-95,791,'Static / PD configuration studies',study,'text-small secondary');
+      edge('estimates',`M${E+ew+8} 508H${w-12}V640H${cx}V651`);
+      const dash=group('dashboard');
+      const dx=(w-176)*.5;
+      dashboard(dash,dx,877,176);
+      text(dx-16,906,'Dashboard',dash,'text-small medium','end');
+      text(dx+192,906,'Verified snapshots',dash,'text-small secondary');
+      edge('static-results',`M${cx} 808V856H${w*.5}`,false,false);
+      edge('simulation-results',`M${sx+sw*.5} 842V856H${w*.5}`,false,false);
+      edge('snapshots',`M${w*.5} 856V867`);
+    }
+    function narrow(w) {
+      const x=25, label=140, tw=w-label-30, side=w-12, center=x+50;
+      const back=backgroundLayer;
+      let y=18;
+      y+=paragraph(12,y,'CLI / Python apps → public SDK',w-24,back,'text-small secondary')+12;
+      line(12,y,w-12,y,back);
+      y+=35;
+      function row(id,title,detail,drawArt,minHeight=75) {
+        const top=y, g=group(id);
+        drawArt(g,top);
+        const heading=paragraph(label,top+13,title,tw,g,'medium');
+        const caption=paragraph(label,top+13+heading+8,detail,tw,g,'text-small secondary');
+        const height=Math.max(minHeight,heading+caption+21);
+        y=top+height+32;
+        return {top,bottom:top+height,artBottom:top+minHeight,center:top+35,g};
+      }
+      const inputs=row('inputs','Model + workload','Geometry, target stack and layout',(g,top)=>documentShape(g,x+7,top,87,62,3));
+      const umd=row('umd','Estimator · UMD','Shared model work',(g,top)=>modelGraph(g,x+3,top+9,94));
+      const plan=row('plan','CollectPlan','Operations + shapes',(g,top)=>documentShape(g,x+7,top,87,62,3));
+      const gpu=row('gpu','Collector · GPU','Native execution',(g,top)=>chip(g,x+10,top+8,82,50));
+      const db=row('db','PerfDB','Compatible measured costs',(g,top)=>database(g,x+1,top,100,74,false));
+      const cost=row('cost','Estimator · CPU','Bind, query and compose',(g,top)=>composer(g,center-54,top+10,108,false));
+      const builtin=group('builtin');
+      const modelTop=y-3;
+      y+=paragraph(x,y,'Static / PD system model',w-45,builtin,'text-small')+8;
+      y+=paragraph(x,y,'Independent resource / KV API',w-45,builtin,'text-small secondary')+10;
+      line(12,y,w-12,y,back);
+      y+=35;
+      const study=row('study','Built-in estimates','Latency, throughput and cost breakdown',(g,top)=>documentShape(g,x+3,top,98,85,4),85);
+      const simulator=row('simulator','E2E · Framework Simulator','AgentX Harness; native scheduler, cache and virtual time',()=>{},95);
+      const harness=group('harness');
+      workloadGraph(harness,x+12,simulator.top+24,80);
+      y+=46;
+      const dash=group('dashboard');
+      const dashTop=y;
+      y+=paragraph(x,y,'Analysis → verified Dashboard snapshots',w-44,dash,'text-small')+12;
+      edge('input',`M${center} ${inputs.artBottom+6}V${umd.top+1}`);
+      edge('requirements',`M${center} ${umd.artBottom+4}V${plan.top-9}`);
+      edge('measure',`M${center} ${plan.artBottom+4}V${gpu.top-4}`);
+      edge('store',`M${center} ${gpu.artBottom+4}V${db.top-9}`);
+      edge('lookup',`M${center} ${db.artBottom+4}V${cost.top+1}`);
+      edge('bind',`M${x+105} ${umd.top+33}V${umd.bottom+15}H${side}V${cost.top-16}H${center}V${cost.top+1}`);
+      edge('system',`M${center} ${cost.artBottom+3}V${modelTop-24}`);
+      edge('estimates',`M${center} ${study.top-29}V${study.top-8}`);
+      edge('query',`M${x+14} ${simulator.top+21}H10V${cost.top+18}H${x-6}`);
+      edge('cost-return',`M${x+3} ${cost.top+40}H18V${simulator.top+43}H${x+2}`);
+      edge('requests',`M${x+107} ${simulator.top+48}H${label-7}`);
+      edge('feedback',`M${label+8} ${simulator.bottom+1}V${simulator.bottom+15}H${center}V${simulator.top+83}`);
+      edge('static-results',`M${x+109} ${study.top+24}V${study.bottom+15}H${side}V${dashTop-40}H${w*.55}`,false,false);
+      edge('simulation-results',`M${x+100} ${simulator.bottom+23}V${dashTop-40}H${w*.55}`,false,false);
+      edge('snapshots',`M${w*.55} ${dashTop-40}V${dashTop-26}`);
+      scene.setAttribute('viewBox',`0 0 ${w} ${y}`);scene.setAttribute('height',String(y));
+    }
+    function stop() {
+      if(timer !== null) clearTimeout(timer);
+      timer=null;
+      play.setAttribute('aria-pressed','false');
+      play.textContent=phase===phases.length-1?'Replay':'Play';
+    }
+    function packets() {
+      cancelFrame(raf);
+      clearChildren(overlay);
+      let reducedMotion = false;
+      try { reducedMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) {}
+      if(reducedMotion) return;
+      const sequence=flowSequences[phase];
+      const particles=sequence.flatMap((ids,stage)=>ids.filter(id=>routes[id]).map(id=>({
+        route:routes[id],stage,id,arrived:false,
+        glow:element('circle',{r:7.4,class:'packet',opacity:0},overlay),
+        trail:element('circle',{r:2.3,class:'packet',opacity:0},overlay),
+        dot:element('circle',{r:3.2,class:'packet',opacity:0},overlay)
+      })));
+      const start=Date.now(), stageDuration=620, duration=sequence.length*stageDuration+600;
+      function frame() {
+        const elapsed=Date.now()-start;
+        particles.forEach(particle=>{
+          const {route,dot,glow,trail,stage,id}=particle;
+          const progress=(elapsed-stage*stageDuration)/stageDuration;
+          if(progress>=1&&!particle.arrived) {
+            particle.arrived=true;
+            const target=nodes[flowTargets[id]];
+            if(target) target.classList.toggle('arrived',true);
+            if(id==='cost-return'&&nodes.simulator) nodes.simulator.classList.toggle('costed',true);
+          }
+          [[glow,0,.16],[trail,.12,.38],[dot,0,1]].forEach(([mark,lag,opacity])=>{
+            const t=progress-lag;
+            const point=pointOnRoute(route,route.length*Math.max(0,Math.min(1,t)));
+            mark.setAttribute('cx',point.x);mark.setAttribute('cy',point.y);
+            mark.setAttribute('opacity',t>0&&t<1?String(opacity):'0');
+          });
+        });
+        if(elapsed<duration) raf=requestFrame(frame);
+      }
+      raf=requestFrame(frame);
+    }
+    function update(animate) {
+      root.style.setProperty('--trace-color',phase===2?'var(--collect)':'var(--estimate)');
+      for(const [id,node] of Object.entries(nodes)) {
+        node.classList.toggle('active',phases[phase].nodes.includes(id));
+        node.classList.toggle('arrived',false);node.classList.toggle('costed',false);
+      }
+      for(const [id,path] of Object.entries(edges)) {
+        const active=phases[phase].edges.includes(id);
+        path.classList.toggle('active',active);
+        if(path.getAttribute('data-arrow')!=='false') path.setAttribute('marker-end',active?'url(#sa2-arrow-active)':'url(#sa2-arrow)');
+      }
+      previous.disabled=phase===0;next.disabled=phase===phases.length-1;
+      stepLabel.textContent=phase===0?'Overview':`${phase} / ${phases.length-1}`;
+      phaseLabel.textContent=phases[phase].title+(phases[phase].title.endsWith('.')?'':'.');
+      detailLabel.textContent=' '+phases[phase].detail;
+      if(timer===null) play.textContent=phase===phases.length-1?'Replay':'Play';
+      if(animate) packets();
+    }
+    function move(value) {
+      stop();phase=Math.max(0,Math.min(phases.length-1,value));update(true);
+    }
+    previous.addEventListener('click',()=>move(phase-1));
+    next.addEventListener('click',()=>move(phase+1));
+    play.addEventListener('click',()=>{
+      if(timer!==null) {stop();cancelFrame(raf);return;}
+      if(phase===phases.length-1) phase=0;
+      const advance=()=>{
+        phase=Math.min(phases.length-1,phase+1);update(true);
+        if(phase===phases.length-1) {stop();return;}
+        timer=setTimeout(advance,Math.max(1900,flowSequences[phase].length*620+1000));
+        play.textContent='Pause';play.setAttribute('aria-pressed','true');
+      };
+      advance();
+    });
+    document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();cancelFrame(raf);}});
+    draw();
+    let observing = false;
+    if(typeof ResizeObserver === 'function') {
+      try { new ResizeObserver(draw).observe(root); observing = true; } catch (_) {}
+    }
+    if(!observing) window.addEventListener('resize',draw);
+  })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+From 329ecd3d8d4fbd513ca985fbcc190b15de526155 Mon Sep 17 00:00:00 2001
+From: Tutorial reference <tutorial@example.org>
+Date: Tue, 24 Nov 2026 15:05:59 +0800
+Subject: [PATCH 4/4] tutorial: resources and PD
+
+---
+ .../sdk/estimator/disagg/kv_transfer.py       | 38 +++++++++++++++++++
+ .../sdk/estimator/resources/layouts/hybrid.py | 19 +++++++++-
+ 2 files changed, 55 insertions(+), 2 deletions(-)
+
+diff --git a/src/simopus/sdk/estimator/disagg/kv_transfer.py b/src/simopus/sdk/estimator/disagg/kv_transfer.py
+index bd89d15..094033b 100644
+--- a/src/simopus/sdk/estimator/disagg/kv_transfer.py
++++ b/src/simopus/sdk/estimator/disagg/kv_transfer.py
+@@ -246,6 +246,7 @@ def pd_kv_bytes_for_model(
+         "mla_latent",
+         "dense_gqa",
+         "hybrid_gqa",
++        "hybrid_gqa_gdn",
+         "hybrid_kda_mla",
+         "dsv4_unified",
+     }:
+@@ -332,6 +333,43 @@ def pd_kv_bytes_for_model(
+             temporal_state_dtype=str(geometry["kda_temporal_state_dtype"]),
+         )
+         rank_bytes = mla_bytes + kda_bytes
++    elif layout == "hybrid_gqa_gdn":
++        tp = runtime.prefill_tp_size
++        if tp != runtime.decode_tp_size:
++            raise ValueError("GDN state handoff requires matching prefill/decode TP")
++        batch = runtime.prefill_batch_size
++        keys, key_rem = divmod(int(geometry["linear_num_key_heads"]), tp)
++        values, value_rem = divmod(int(geometry["linear_num_value_heads"]), tp)
++        if key_rem or value_rem:
++            raise ValueError("GDN heads must divide evenly across transfer ranks")
++        kd, vd = (
++            int(geometry["linear_key_head_dim"]),
++            int(geometry["linear_value_head_dim"]),
++        )
++        conv = (2 * keys * kd + values * vd) * (
++            int(geometry["linear_conv_kernel_dim"]) - 1
++        )
++        recurrent = values * kd * vd
++        state_per_rank = (
++            int(geometry["linear_attention_layers"])
++            * batch
++            * (
++                conv * _storage_bytes_for_dtype(str(geometry["conv_state_dtype"]))
++                + recurrent * _storage_bytes_for_dtype(str(geometry["gdn_state_dtype"]))
++            )
++        )
++        kv_per_rank = pd_kv_bytes_dense_gqa(
++            batch_size=batch,
++            isl=runtime.isl,
++            num_layers=int(geometry["full_attention_layers"]),
++            num_kv_heads=int(geometry["n_kv"]),
++            head_dim=int(geometry["head_dim"]),
++            tp_size=tp,
++            kv_cache_dtype=kv_cache_dtype,
++        )
++        # Each sender transfers its local recurrent state and KV pages,
++        # including replicated KV when TP exceeds the KV-head count.
++        rank_bytes = state_per_rank + kv_per_rank
+     else:
+         num_layers = (
+             _hybrid_gqa_kv_layers(geometry)
+diff --git a/src/simopus/sdk/estimator/resources/layouts/hybrid.py b/src/simopus/sdk/estimator/resources/layouts/hybrid.py
+index 820aaee..47cb519 100644
+--- a/src/simopus/sdk/estimator/resources/layouts/hybrid.py
++++ b/src/simopus/sdk/estimator/resources/layouts/hybrid.py
+@@ -252,9 +252,14 @@ def _qwen35(config, architecture, topology, dtype, page_size, shared_tp, options
+     if architecture not in {
+         "Qwen3_5MoeForConditionalGeneration",
+         "Qwen3_5MoeForCausalLM",
++        "Qwen3_5ForConditionalGeneration",
++        "Qwen3_5ForCausalLM",
+     }:
+         raise _unsupported("Qwen3.5 resource architecture is not implemented")
+-    conditional = architecture == "Qwen3_5MoeForConditionalGeneration"
++    conditional = architecture.endswith("ForConditionalGeneration")
++    dense = architecture in {"Qwen3_5ForConditionalGeneration", "Qwen3_5ForCausalLM"}
++    if dense and (topology.ep_size != 1 or shared_tp is not None):
++        raise _unsupported("dense hybrid decoders have no expert parallelism")
+     cfg = (
+         _decoder(config)
+         if conditional or isinstance(config.get("text_config"), Mapping)
+@@ -295,7 +300,17 @@ def _qwen35(config, architecture, topology, dtype, page_size, shared_tp, options
+             conv, temporal, attention, attention_scratch = _gdn(
+                 inv, cfg, f"{prefix}.linear_attn", stage
+             )
+-        ffn, scratch = _moe(inv, cfg, f"{prefix}.mlp", stage, width)
++        if dense:
++            intermediate = _integer(cfg, "intermediate_size")
++            inv.ffn(f"{prefix}.mlp", intermediate, stage)
++            local_inter = _divide(intermediate, topology.tp_size, "intermediate_size")
++            ffn = 3 * inv.hidden + 3 * local_inter
++            scratch = _scale_workspace(
++                inv.storage_for(f"{prefix}.mlp.gate_proj"),
++                (inv.hidden, inv.hidden, local_inter),
++            )
++        else:
++            ffn, scratch = _moe(inv, cfg, f"{prefix}.mlp", stage, width)
+         activation[stage] = max(activation[stage], attention, ffn)
+         workspace[stage] = max(workspace[stage], scratch, attention_scratch)
+     caches = _hybrid_caches(

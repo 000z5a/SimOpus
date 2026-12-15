@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-labelledby="title description">
+<title id="title">SimOpus: from setup to Pareto plots</title>
+<desc id="description">Watch the Built-in Estimator and SGLang Simulator workflows, from source and SQLite downloads to Pareto plots.</desc>
+<rect width="1280" height="720" fill="#0c0d0f"/>
+<g stroke="#272728" stroke-width="1"><path d="M0 112H1280M64 600H1216"/><path d="M700 170V548M820 170V548M940 170V548M1060 170V548M1180 170V548M680 220H1200M680 320H1200M680 420H1200M680 520H1200"/></g>
+<g font-family="Arial,sans-serif">
+<text x="64" y="73" fill="#ece8e1" font-size="38" font-weight="700">SimOpus</text>
+<text x="1192" y="72" text-anchor="end" fill="#f7b041" font-size="24">CPU WALKTHROUGH</text>
+<text x="64" y="245" fill="#ece8e1" font-size="66" font-weight="700" letter-spacing="-2">From setup</text>
+<text x="64" y="325" fill="#ece8e1" font-size="66" font-weight="700" letter-spacing="-2">to Pareto plots.</text>
+<text x="68" y="389" fill="#a8a49d" font-size="27">Built-in Estimator</text>
+<text x="68" y="434" fill="#a8a49d" font-size="27">SGLang Simulator</text>
+<circle cx="104" cy="518" r="36" fill="#f7b041"/>
+<path d="M96 500L119 518 96 536Z" fill="#0c0d0f"/>
+<text x="164" y="528" fill="#ece8e1" font-size="28">Watch the workflow</text>
+<text x="1192" y="657" text-anchor="end" fill="#f7b041" font-size="28">Two CPU workflows</text>
+<text x="64" y="657" fill="#a8a49d" font-size="25">Set up. Run. Read the results.</text>
+</g>
+<path d="M742 228L850 414 960 449 1160 480" fill="none" stroke="#ff4b4f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="#ff4b4f"><circle cx="742" cy="228" r="10"/><circle cx="850" cy="414" r="10"/><circle cx="960" cy="449" r="10"/><circle cx="1160" cy="480" r="10"/></g>
+<circle cx="715" cy="430" r="9" fill="#a8a49d"/>
+</svg>

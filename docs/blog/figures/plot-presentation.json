@@ -1,0 +1,1345 @@
+{
+  "x_axis": "interactivity_tps_user",
+  "x_labels": {
+    "kimi-k3-static-pareto": "Mean Interactivity (tok/s/user)",
+    "v41-fixed-prefix-pareto": "P90 Interactivity (tok/s/user)",
+    "v41-agentx-pareto": "P90 Interactivity (tok/s/user)"
+  },
+  "y_axis": "token_throughput_per_chip",
+  "y_label": "Total Token Throughput per Chip (tok/s/chip)",
+  "y_display_divisor": 1,
+  "figures": {
+    "kimi-k3-static-pareto": [
+      {
+        "title": "512 input / 512 output",
+        "frontier_grouping": "source",
+        "points": [
+          {
+            "case": "case-000021",
+            "series": "prediction",
+            "interactivity": 66.4544554389649,
+            "total_throughput": 130.7834363992172,
+            "gpu_count": 8,
+            "concurrency": 1,
+            "throughput_per_chip": 16.34792954990215,
+            "nondominated": true
+          },
+          {
+            "case": "case-000021",
+            "series": "measurement",
+            "interactivity": 67.67273465520742,
+            "total_throughput": 132.48,
+            "gpu_count": 8,
+            "concurrency": 1,
+            "throughput_per_chip": 16.56,
+            "nondominated": true
+          },
+          {
+            "case": "case-000022",
+            "series": "prediction",
+            "interactivity": 62.498046936033255,
+            "total_throughput": 246.51026536203523,
+            "gpu_count": 8,
+            "concurrency": 2,
+            "throughput_per_chip": 30.813783170254403,
+            "nondominated": true
+          },
+          {
+            "case": "case-000022",
+            "series": "measurement",
+            "interactivity": 63.67398917542184,
+            "total_throughput": 244.48,
+            "gpu_count": 8,
+            "concurrency": 2,
+            "throughput_per_chip": 30.56,
+            "nondominated": true
+          },
+          {
+            "case": "case-000023",
+            "series": "prediction",
+            "interactivity": 57.43759405406026,
+            "total_throughput": 450.6209189823875,
+            "gpu_count": 8,
+            "concurrency": 4,
+            "throughput_per_chip": 56.327614872798435,
+            "nondominated": true
+          },
+          {
+            "case": "case-000023",
+            "series": "measurement",
+            "interactivity": 58.452186111760575,
+            "total_throughput": 450.88,
+            "gpu_count": 8,
+            "concurrency": 4,
+            "throughput_per_chip": 56.36,
+            "nondominated": true
+          },
+          {
+            "case": "case-000024",
+            "series": "prediction",
+            "interactivity": 51.925123971233475,
+            "total_throughput": 808.4141338551859,
+            "gpu_count": 8,
+            "concurrency": 8,
+            "throughput_per_chip": 101.05176673189824,
+            "nondominated": true
+          },
+          {
+            "case": "case-000024",
+            "series": "measurement",
+            "interactivity": 46.01509295048776,
+            "total_throughput": 711.52,
+            "gpu_count": 8,
+            "concurrency": 8,
+            "throughput_per_chip": 88.94,
+            "nondominated": true
+          },
+          {
+            "case": "case-000025",
+            "series": "prediction",
+            "interactivity": 46.37982292183609,
+            "total_throughput": 1421.2639060665363,
+            "gpu_count": 8,
+            "concurrency": 16,
+            "throughput_per_chip": 177.65798825831703,
+            "nondominated": true
+          },
+          {
+            "case": "case-000025",
+            "series": "measurement",
+            "interactivity": 42.63301500682128,
+            "total_throughput": 1299.52,
+            "gpu_count": 8,
+            "concurrency": 16,
+            "throughput_per_chip": 162.44,
+            "nondominated": true
+          },
+          {
+            "case": "case-000026",
+            "series": "prediction",
+            "interactivity": 38.22732259655266,
+            "total_throughput": 2288.617155381605,
+            "gpu_count": 8,
+            "concurrency": 32,
+            "throughput_per_chip": 286.0771444227006,
+            "nondominated": true
+          },
+          {
+            "case": "case-000026",
+            "series": "measurement",
+            "interactivity": 36.46175162254795,
+            "total_throughput": 2182.56,
+            "gpu_count": 8,
+            "concurrency": 32,
+            "throughput_per_chip": 272.82,
+            "nondominated": true
+          },
+          {
+            "case": "case-000027",
+            "series": "prediction",
+            "interactivity": 28.967455064235327,
+            "total_throughput": 3437.297471624266,
+            "gpu_count": 8,
+            "concurrency": 64,
+            "throughput_per_chip": 429.66218395303326,
+            "nondominated": true
+          },
+          {
+            "case": "case-000027",
+            "series": "measurement",
+            "interactivity": 28.089887640449437,
+            "total_throughput": 3322.08,
+            "gpu_count": 8,
+            "concurrency": 64,
+            "throughput_per_chip": 415.26,
+            "nondominated": true
+          }
+        ]
+      },
+      {
+        "title": "1,024 input / 512 output",
+        "frontier_grouping": "source",
+        "points": [
+          {
+            "case": "case-000007",
+            "series": "prediction",
+            "interactivity": 66.00093721330842,
+            "total_throughput": 194.9776156555773,
+            "gpu_count": 8,
+            "concurrency": 1,
+            "throughput_per_chip": 24.372201956947162,
+            "nondominated": true
+          },
+          {
+            "case": "case-000007",
+            "series": "measurement",
+            "interactivity": 67.18172657037286,
+            "total_throughput": 197.76,
+            "gpu_count": 8,
+            "concurrency": 1,
+            "throughput_per_chip": 24.72,
+            "nondominated": true
+          },
+          {
+            "case": "case-000008",
+            "series": "prediction",
+            "interactivity": 62.0882771123984,
+            "total_throughput": 364.6962974559687,
+            "gpu_count": 8,
+            "concurrency": 2,
+            "throughput_per_chip": 45.58703718199609,
+            "nondominated": true
+          },
+          {
+            "case": "case-000008",
+            "series": "measurement",
+            "interactivity": 63.339244996199646,
+            "total_throughput": 366.96,
+            "gpu_count": 8,
+            "concurrency": 2,
+            "throughput_per_chip": 45.87,
+            "nondominated": true
+          },
+          {
+            "case": "case-000009",
+            "series": "prediction",
+            "interactivity": 57.09000810678115,
+            "total_throughput": 664.7062544031311,
+            "gpu_count": 8,
+            "concurrency": 4,
+            "throughput_per_chip": 83.08828180039139,
+            "nondominated": true
+          },
+          {
+            "case": "case-000009",
+            "series": "measurement",
+            "interactivity": 58.08887598024978,
+            "total_throughput": 671.76,
+            "gpu_count": 8,
+            "concurrency": 4,
+            "throughput_per_chip": 83.97,
+            "nondominated": true
+          },
+          {
+            "case": "case-000010",
+            "series": "prediction",
+            "interactivity": 51.64542318259756,
+            "total_throughput": 1180.751755772994,
+            "gpu_count": 8,
+            "concurrency": 8,
+            "throughput_per_chip": 147.59396947162426,
+            "nondominated": true
+          },
+          {
+            "case": "case-000010",
+            "series": "measurement",
+            "interactivity": 46.678803155487095,
+            "total_throughput": 1068.72,
+            "gpu_count": 8,
+            "concurrency": 8,
+            "throughput_per_chip": 133.59,
+            "nondominated": true
+          },
+          {
+            "case": "case-000011",
+            "series": "prediction",
+            "interactivity": 46.22289604932907,
+            "total_throughput": 2046.8585706457927,
+            "gpu_count": 8,
+            "concurrency": 16,
+            "throughput_per_chip": 255.8573213307241,
+            "nondominated": true
+          },
+          {
+            "case": "case-000011",
+            "series": "measurement",
+            "interactivity": 42.74600324869625,
+            "total_throughput": 1906.8000000000002,
+            "gpu_count": 8,
+            "concurrency": 16,
+            "throughput_per_chip": 238.35000000000002,
+            "nondominated": true
+          },
+          {
+            "case": "case-000012",
+            "series": "prediction",
+            "interactivity": 36.83688993505656,
+            "total_throughput": 3212.6867788649706,
+            "gpu_count": 8,
+            "concurrency": 32,
+            "throughput_per_chip": 401.5858473581213,
+            "nondominated": true
+          },
+          {
+            "case": "case-000012",
+            "series": "measurement",
+            "interactivity": 36.19254433586681,
+            "total_throughput": 3146.6400000000003,
+            "gpu_count": 8,
+            "concurrency": 32,
+            "throughput_per_chip": 393.33000000000004,
+            "nondominated": true
+          },
+          {
+            "case": "case-000013",
+            "series": "prediction",
+            "interactivity": 27.313672951542813,
+            "total_throughput": 4661.704090802348,
+            "gpu_count": 8,
+            "concurrency": 64,
+            "throughput_per_chip": 582.7130113502935,
+            "nondominated": true
+          },
+          {
+            "case": "case-000013",
+            "series": "measurement",
+            "interactivity": 27.374011113848514,
+            "total_throughput": 4666.5599999999995,
+            "gpu_count": 8,
+            "concurrency": 64,
+            "throughput_per_chip": 583.3199999999999,
+            "nondominated": true
+          }
+        ]
+      },
+      {
+        "title": "1,024 input / 1,024 output",
+        "frontier_grouping": "source",
+        "points": [
+          {
+            "case": "case-000000",
+            "series": "prediction",
+            "interactivity": 65.8449220396123,
+            "total_throughput": 130.67801524926685,
+            "gpu_count": 8,
+            "concurrency": 1,
+            "throughput_per_chip": 16.334751906158356,
+            "nondominated": true
+          },
+          {
+            "case": "case-000000",
+            "series": "measurement",
+            "interactivity": 66.95232994108196,
+            "total_throughput": 132.64,
+            "gpu_count": 8,
+            "concurrency": 1,
+            "throughput_per_chip": 16.58,
+            "nondominated": true
+          },
+          {
+            "case": "case-000001",
+            "series": "prediction",
+            "interactivity": 61.851334133277255,
+            "total_throughput": 244.78624907135875,
+            "gpu_count": 8,
+            "concurrency": 2,
+            "throughput_per_chip": 30.598281133919844,
+            "nondominated": true
+          },
+          {
+            "case": "case-000001",
+            "series": "measurement",
+            "interactivity": 63.131313131313135,
+            "total_throughput": 247.84,
+            "gpu_count": 8,
+            "concurrency": 2,
+            "throughput_per_chip": 30.98,
+            "nondominated": true
+          },
+          {
+            "case": "case-000002",
+            "series": "prediction",
+            "interactivity": 57.11315830054086,
+            "total_throughput": 450.00746041055714,
+            "gpu_count": 8,
+            "concurrency": 4,
+            "throughput_per_chip": 56.25093255131964,
+            "nondominated": true
+          },
+          {
+            "case": "case-000002",
+            "series": "measurement",
+            "interactivity": 57.9609343302614,
+            "total_throughput": 455.04,
+            "gpu_count": 8,
+            "concurrency": 4,
+            "throughput_per_chip": 56.88,
+            "nondominated": true
+          },
+          {
+            "case": "case-000003",
+            "series": "prediction",
+            "interactivity": 51.61263683800342,
+            "total_throughput": 805.7740887585533,
+            "gpu_count": 8,
+            "concurrency": 8,
+            "throughput_per_chip": 100.72176109481916,
+            "nondominated": true
+          },
+          {
+            "case": "case-000003",
+            "series": "measurement",
+            "interactivity": 46.15526631588664,
+            "total_throughput": 720.96,
+            "gpu_count": 8,
+            "concurrency": 8,
+            "throughput_per_chip": 90.12,
+            "nondominated": true
+          },
+          {
+            "case": "case-000004",
+            "series": "prediction",
+            "interactivity": 46.15888812470285,
+            "total_throughput": 1417.6564301075268,
+            "gpu_count": 8,
+            "concurrency": 16,
+            "throughput_per_chip": 177.20705376344085,
+            "nondominated": true
+          },
+          {
+            "case": "case-000004",
+            "series": "measurement",
+            "interactivity": 42.76611213274602,
+            "total_throughput": 1316.16,
+            "gpu_count": 8,
+            "concurrency": 16,
+            "throughput_per_chip": 164.52,
+            "nondominated": true
+          },
+          {
+            "case": "case-000005",
+            "series": "prediction",
+            "interactivity": 37.41226823099831,
+            "total_throughput": 2277.8180316715543,
+            "gpu_count": 8,
+            "concurrency": 32,
+            "throughput_per_chip": 284.7272539589443,
+            "nondominated": true
+          },
+          {
+            "case": "case-000005",
+            "series": "measurement",
+            "interactivity": 36.48702886123983,
+            "total_throughput": 2198.56,
+            "gpu_count": 8,
+            "concurrency": 32,
+            "throughput_per_chip": 274.82,
+            "nondominated": true
+          },
+          {
+            "case": "case-000006",
+            "series": "prediction",
+            "interactivity": 28.32556268730278,
+            "total_throughput": 3404.9347315738023,
+            "gpu_count": 8,
+            "concurrency": 64,
+            "throughput_per_chip": 425.6168414467253,
+            "nondominated": true
+          },
+          {
+            "case": "case-000006",
+            "series": "measurement",
+            "interactivity": 26.905588290687973,
+            "total_throughput": 3239.84,
+            "gpu_count": 8,
+            "concurrency": 64,
+            "throughput_per_chip": 404.98,
+            "nondominated": true
+          }
+        ]
+      },
+      {
+        "title": "2,048 input / 1,024 output",
+        "frontier_grouping": "source",
+        "points": [
+          {
+            "case": "case-000014",
+            "series": "prediction",
+            "interactivity": 65.03811233382763,
+            "total_throughput": 192.94682463343105,
+            "gpu_count": 8,
+            "concurrency": 1,
+            "throughput_per_chip": 24.11835307917888,
+            "nondominated": true
+          },
+          {
+            "case": "case-000014",
+            "series": "measurement",
+            "interactivity": 66.11570247933884,
+            "total_throughput": 196.32,
+            "gpu_count": 8,
+            "concurrency": 1,
+            "throughput_per_chip": 24.54,
+            "nondominated": true
+          },
+          {
+            "case": "case-000015",
+            "series": "prediction",
+            "interactivity": 61.05565222700492,
+            "total_throughput": 360.3591131964809,
+            "gpu_count": 8,
+            "concurrency": 2,
+            "throughput_per_chip": 45.04488914956011,
+            "nondominated": true
+          },
+          {
+            "case": "case-000015",
+            "series": "measurement",
+            "interactivity": 62.45706077072013,
+            "total_throughput": 367.68,
+            "gpu_count": 8,
+            "concurrency": 2,
+            "throughput_per_chip": 45.96,
+            "nondominated": true
+          },
+          {
+            "case": "case-000016",
+            "series": "prediction",
+            "interactivity": 57.152654740812714,
+            "total_throughput": 667.3957536656892,
+            "gpu_count": 8,
+            "concurrency": 4,
+            "throughput_per_chip": 83.42446920821115,
+            "nondominated": true
+          },
+          {
+            "case": "case-000016",
+            "series": "measurement",
+            "interactivity": 58.10237638719424,
+            "total_throughput": 678.96,
+            "gpu_count": 8,
+            "concurrency": 4,
+            "throughput_per_chip": 84.87,
+            "nondominated": true
+          },
+          {
+            "case": "case-000017",
+            "series": "prediction",
+            "interactivity": 51.527002725778445,
+            "total_throughput": 1181.0822005865102,
+            "gpu_count": 8,
+            "concurrency": 8,
+            "throughput_per_chip": 147.63527507331378,
+            "nondominated": true
+          },
+          {
+            "case": "case-000017",
+            "series": "measurement",
+            "interactivity": 46.44681839294008,
+            "total_throughput": 1072.08,
+            "gpu_count": 8,
+            "concurrency": 8,
+            "throughput_per_chip": 134.01,
+            "nondominated": true
+          },
+          {
+            "case": "case-000018",
+            "series": "prediction",
+            "interactivity": 45.04179878927645,
+            "total_throughput": 2035.80328914956,
+            "gpu_count": 8,
+            "concurrency": 16,
+            "throughput_per_chip": 254.475411143695,
+            "nondominated": true
+          },
+          {
+            "case": "case-000018",
+            "series": "measurement",
+            "interactivity": 41.76934965122593,
+            "total_throughput": 1896.72,
+            "gpu_count": 8,
+            "concurrency": 16,
+            "throughput_per_chip": 237.09,
+            "nondominated": true
+          },
+          {
+            "case": "case-000019",
+            "series": "prediction",
+            "interactivity": 35.85874523078689,
+            "total_throughput": 3179.865337243402,
+            "gpu_count": 8,
+            "concurrency": 32,
+            "throughput_per_chip": 397.48316715542524,
+            "nondominated": true
+          },
+          {
+            "case": "case-000019",
+            "series": "measurement",
+            "interactivity": 34.5972875726543,
+            "total_throughput": 3078.0,
+            "gpu_count": 8,
+            "concurrency": 32,
+            "throughput_per_chip": 384.75,
+            "nondominated": true
+          },
+          {
+            "case": "case-000020",
+            "series": "prediction",
+            "interactivity": 26.658136063126467,
+            "total_throughput": 4607.714120821114,
+            "gpu_count": 8,
+            "concurrency": 64,
+            "throughput_per_chip": 575.9642651026393,
+            "nondominated": true
+          },
+          {
+            "case": "case-000020",
+            "series": "measurement",
+            "interactivity": 26.202017555351762,
+            "total_throughput": 4549.68,
+            "gpu_count": 8,
+            "concurrency": 64,
+            "throughput_per_chip": 568.71,
+            "nondominated": true
+          }
+        ]
+      }
+    ],
+    "v41-fixed-prefix-pareto": [
+      {
+        "title": "128K prefix reuse; 512 new / 2K output",
+        "frontier_grouping": "source",
+        "points": [
+          {
+            "case": "isl131584-osl2048-tp2-adp1-c1-p131072",
+            "series": "simulation",
+            "interactivity": 450.79366043222694,
+            "total_throughput": 28925.826538136036,
+            "gpu_count": 2,
+            "concurrency": 1,
+            "throughput_per_chip": 14462.913269068018,
+            "nondominated": true
+          },
+          {
+            "case": "S08-C01",
+            "series": "measurement",
+            "interactivity": 470.5599424024601,
+            "total_throughput": 28712.631838473422,
+            "gpu_count": 2,
+            "concurrency": 1,
+            "throughput_per_chip": 14356.315919236711,
+            "nondominated": true
+          },
+          {
+            "case": "isl131584-osl2048-tp2-adp1-c4-p131072",
+            "series": "simulation",
+            "interactivity": 225.84393830994594,
+            "total_throughput": 59042.42470497382,
+            "gpu_count": 2,
+            "concurrency": 4,
+            "throughput_per_chip": 29521.21235248691,
+            "nondominated": false
+          },
+          {
+            "case": "S08-C02",
+            "series": "measurement",
+            "interactivity": 235.32752453503463,
+            "total_throughput": 54353.62640202798,
+            "gpu_count": 2,
+            "concurrency": 4,
+            "throughput_per_chip": 27176.81320101399,
+            "nondominated": true
+          },
+          {
+            "case": "isl131584-osl2048-tp2-adp1-c8-p131072",
+            "series": "simulation",
+            "interactivity": 222.2887326737092,
+            "total_throughput": 114664.70384977436,
+            "gpu_count": 2,
+            "concurrency": 8,
+            "throughput_per_chip": 57332.35192488718,
+            "nondominated": true
+          },
+          {
+            "case": "S08-C03",
+            "series": "measurement",
+            "interactivity": 227.63505560011126,
+            "total_throughput": 95727.1344079374,
+            "gpu_count": 2,
+            "concurrency": 8,
+            "throughput_per_chip": 47863.5672039687,
+            "nondominated": true
+          },
+          {
+            "case": "isl131584-osl2048-tp2-adp1-c16-p131072",
+            "series": "simulation",
+            "interactivity": 133.50522280558022,
+            "total_throughput": 138086.2769086845,
+            "gpu_count": 2,
+            "concurrency": 16,
+            "throughput_per_chip": 69043.13845434225,
+            "nondominated": true
+          },
+          {
+            "case": "S08-C04",
+            "series": "measurement",
+            "interactivity": 130.22899440658978,
+            "total_throughput": 130037.07900636825,
+            "gpu_count": 2,
+            "concurrency": 16,
+            "throughput_per_chip": 65018.539503184125,
+            "nondominated": true
+          },
+          {
+            "case": "isl131584-osl2048-tp2-adp1-c32-p131072",
+            "series": "simulation",
+            "interactivity": 102.50521436683115,
+            "total_throughput": 210864.038373951,
+            "gpu_count": 2,
+            "concurrency": 32,
+            "throughput_per_chip": 105432.0191869755,
+            "nondominated": true
+          },
+          {
+            "case": "S08-C05",
+            "series": "measurement",
+            "interactivity": 84.45974510551204,
+            "total_throughput": 199129.6108545606,
+            "gpu_count": 2,
+            "concurrency": 32,
+            "throughput_per_chip": 99564.8054272803,
+            "nondominated": true
+          },
+          {
+            "case": "isl131584-osl2048-tp4-adp1-c1-p131072",
+            "series": "simulation",
+            "interactivity": 448.0118044781848,
+            "total_throughput": 28802.553954737894,
+            "gpu_count": 4,
+            "concurrency": 1,
+            "throughput_per_chip": 7200.6384886844735,
+            "nondominated": false
+          },
+          {
+            "case": "S08-C07",
+            "series": "measurement",
+            "interactivity": 457.7015933447523,
+            "total_throughput": 26308.890441276886,
+            "gpu_count": 4,
+            "concurrency": 1,
+            "throughput_per_chip": 6577.2226103192215,
+            "nondominated": false
+          },
+          {
+            "case": "isl131584-osl2048-tp4-adp1-c2-p131072",
+            "series": "simulation",
+            "interactivity": 305.227531926972,
+            "total_throughput": 39579.88705425917,
+            "gpu_count": 4,
+            "concurrency": 2,
+            "throughput_per_chip": 9894.971763564792,
+            "nondominated": false
+          },
+          {
+            "case": "S08-C08",
+            "series": "measurement",
+            "interactivity": 316.32925002173715,
+            "total_throughput": 37824.706181871676,
+            "gpu_count": 4,
+            "concurrency": 2,
+            "throughput_per_chip": 9456.176545467919,
+            "nondominated": false
+          },
+          {
+            "case": "isl131584-osl2048-tp4-adp1-c8-p131072",
+            "series": "simulation",
+            "interactivity": 275.49106081802597,
+            "total_throughput": 142760.835160469,
+            "gpu_count": 4,
+            "concurrency": 8,
+            "throughput_per_chip": 35690.20879011725,
+            "nondominated": true
+          },
+          {
+            "case": "S08-C09",
+            "series": "measurement",
+            "interactivity": 269.33077596648167,
+            "total_throughput": 102456.0179844725,
+            "gpu_count": 4,
+            "concurrency": 8,
+            "throughput_per_chip": 25614.004496118127,
+            "nondominated": true
+          },
+          {
+            "case": "isl131584-osl2048-tp4-adp1-c16-p131072",
+            "series": "simulation",
+            "interactivity": 156.7006939638979,
+            "total_throughput": 163176.91885026658,
+            "gpu_count": 4,
+            "concurrency": 16,
+            "throughput_per_chip": 40794.229712566645,
+            "nondominated": false
+          },
+          {
+            "case": "S08-C10",
+            "series": "measurement",
+            "interactivity": 144.60398463926458,
+            "total_throughput": 140022.2686555997,
+            "gpu_count": 4,
+            "concurrency": 16,
+            "throughput_per_chip": 35005.56716389993,
+            "nondominated": false
+          }
+        ]
+      },
+      {
+        "title": "256K prefix reuse; 512 new / 2K output",
+        "frontier_grouping": "source",
+        "points": [
+          {
+            "case": "isl262656-osl2048-tp2-adp1-c1-p262144",
+            "series": "simulation",
+            "interactivity": 323.97127314776515,
+            "total_throughput": 41575.00194205569,
+            "gpu_count": 2,
+            "concurrency": 1,
+            "throughput_per_chip": 20787.500971027846,
+            "nondominated": false
+          },
+          {
+            "case": "S18-C01",
+            "series": "measurement",
+            "interactivity": 337.6175685520673,
+            "total_throughput": 41917.28727778006,
+            "gpu_count": 2,
+            "concurrency": 1,
+            "throughput_per_chip": 20958.64363889003,
+            "nondominated": false
+          },
+          {
+            "case": "isl262656-osl2048-tp2-adp1-c4-p262144",
+            "series": "simulation",
+            "interactivity": 284.3993761131414,
+            "total_throughput": 145782.20268677664,
+            "gpu_count": 2,
+            "concurrency": 4,
+            "throughput_per_chip": 72891.10134338832,
+            "nondominated": true
+          },
+          {
+            "case": "S18-C02",
+            "series": "measurement",
+            "interactivity": 281.7383388045173,
+            "total_throughput": 127961.60298368162,
+            "gpu_count": 2,
+            "concurrency": 4,
+            "throughput_per_chip": 63980.80149184081,
+            "nondominated": true
+          },
+          {
+            "case": "isl262656-osl2048-tp2-adp1-c8-p262144",
+            "series": "simulation",
+            "interactivity": 209.0552519715663,
+            "total_throughput": 212904.49277089722,
+            "gpu_count": 2,
+            "concurrency": 8,
+            "throughput_per_chip": 106452.24638544861,
+            "nondominated": true
+          },
+          {
+            "case": "S18-C03",
+            "series": "measurement",
+            "interactivity": 200.77000121607617,
+            "total_throughput": 177867.00209546727,
+            "gpu_count": 2,
+            "concurrency": 8,
+            "throughput_per_chip": 88933.50104773363,
+            "nondominated": true
+          },
+          {
+            "case": "isl262656-osl2048-tp2-adp1-c16-p262144",
+            "series": "simulation",
+            "interactivity": 117.52740980132064,
+            "total_throughput": 240362.8886943482,
+            "gpu_count": 2,
+            "concurrency": 16,
+            "throughput_per_chip": 120181.4443471741,
+            "nondominated": false
+          },
+          {
+            "case": "S18-C04",
+            "series": "measurement",
+            "interactivity": 116.75388811335532,
+            "total_throughput": 232717.41916024606,
+            "gpu_count": 2,
+            "concurrency": 16,
+            "throughput_per_chip": 116358.70958012303,
+            "nondominated": true
+          },
+          {
+            "case": "isl262656-osl2048-tp2-adp1-c32-p262144",
+            "series": "simulation",
+            "interactivity": 124.44565083353953,
+            "total_throughput": 500889.05572749657,
+            "gpu_count": 2,
+            "concurrency": 32,
+            "throughput_per_chip": 250444.52786374828,
+            "nondominated": true
+          },
+          {
+            "case": "S18-C05",
+            "series": "measurement",
+            "interactivity": 106.92832059913367,
+            "total_throughput": 419612.9176575858,
+            "gpu_count": 2,
+            "concurrency": 32,
+            "throughput_per_chip": 209806.4588287929,
+            "nondominated": true
+          },
+          {
+            "case": "isl262656-osl2048-tp4-adp1-c1-p262144",
+            "series": "simulation",
+            "interactivity": 405.6783961138853,
+            "total_throughput": 51546.725965384816,
+            "gpu_count": 4,
+            "concurrency": 1,
+            "throughput_per_chip": 12886.681491346204,
+            "nondominated": true
+          },
+          {
+            "case": "S18-C07",
+            "series": "measurement",
+            "interactivity": 417.9823339014179,
+            "total_throughput": 48277.91075913421,
+            "gpu_count": 4,
+            "concurrency": 1,
+            "throughput_per_chip": 12069.477689783553,
+            "nondominated": true
+          },
+          {
+            "case": "isl262656-osl2048-tp4-adp1-c2-p262144",
+            "series": "simulation",
+            "interactivity": 370.3891765693551,
+            "total_throughput": 94370.55687804308,
+            "gpu_count": 4,
+            "concurrency": 2,
+            "throughput_per_chip": 23592.63921951077,
+            "nondominated": true
+          },
+          {
+            "case": "S18-C08",
+            "series": "measurement",
+            "interactivity": 375.3886761974249,
+            "total_throughput": 87441.86496697772,
+            "gpu_count": 4,
+            "concurrency": 2,
+            "throughput_per_chip": 21860.46624174443,
+            "nondominated": true
+          },
+          {
+            "case": "isl262656-osl2048-tp4-adp1-c8-p262144",
+            "series": "simulation",
+            "interactivity": 272.715116918138,
+            "total_throughput": 279003.4589433243,
+            "gpu_count": 4,
+            "concurrency": 8,
+            "throughput_per_chip": 69750.86473583107,
+            "nondominated": false
+          },
+          {
+            "case": "S18-C09",
+            "series": "measurement",
+            "interactivity": 235.35865443585757,
+            "total_throughput": 203192.35539986985,
+            "gpu_count": 4,
+            "concurrency": 8,
+            "throughput_per_chip": 50798.08884996746,
+            "nondominated": false
+          },
+          {
+            "case": "isl262656-osl2048-tp4-adp1-c16-p262144",
+            "series": "simulation",
+            "interactivity": 170.22748042587978,
+            "total_throughput": 348676.99383620446,
+            "gpu_count": 4,
+            "concurrency": 16,
+            "throughput_per_chip": 87169.24845905112,
+            "nondominated": false
+          },
+          {
+            "case": "S18-C10",
+            "series": "measurement",
+            "interactivity": 157.8387059173943,
+            "total_throughput": 304384.96001411695,
+            "gpu_count": 4,
+            "concurrency": 16,
+            "throughput_per_chip": 76096.24000352924,
+            "nondominated": false
+          }
+        ]
+      }
+    ],
+    "v41-agentx-pareto": [
+      {
+        "title": "AgentX: TP2 and TP4",
+        "frontier_grouping": "source",
+        "points": [
+          {
+            "case": "C01",
+            "series": "simulation",
+            "interactivity": 377.8057760951198,
+            "total_throughput": 23732.003997305816,
+            "gpu_count": 2,
+            "concurrency": 1,
+            "throughput_per_chip": 11866.001998652908,
+            "nondominated": true
+          },
+          {
+            "case": "C01",
+            "series": "measurement",
+            "interactivity": 380.78365218198104,
+            "total_throughput": 23024.84605866955,
+            "gpu_count": 2,
+            "concurrency": 1,
+            "throughput_per_chip": 11512.423029334775,
+            "nondominated": true
+          },
+          {
+            "case": "C01",
+            "series": "inferencex",
+            "interactivity": 374.5318352059925,
+            "total_throughput": 22679.27226,
+            "gpu_count": 2,
+            "concurrency": 1,
+            "throughput_per_chip": 11339.63613,
+            "nondominated": true
+          },
+          {
+            "case": "C02",
+            "series": "simulation",
+            "interactivity": 324.93627983472675,
+            "total_throughput": 35189.230765729146,
+            "gpu_count": 2,
+            "concurrency": 4,
+            "throughput_per_chip": 17594.615382864573,
+            "nondominated": true
+          },
+          {
+            "case": "C02",
+            "series": "measurement",
+            "interactivity": 316.82776062792595,
+            "total_throughput": 34231.01086708838,
+            "gpu_count": 2,
+            "concurrency": 4,
+            "throughput_per_chip": 17115.50543354419,
+            "nondominated": true
+          },
+          {
+            "case": "C02",
+            "series": "inferencex",
+            "interactivity": 323.62459546925567,
+            "total_throughput": 33526.86978,
+            "gpu_count": 2,
+            "concurrency": 4,
+            "throughput_per_chip": 16763.43489,
+            "nondominated": true
+          },
+          {
+            "case": "C03",
+            "series": "simulation",
+            "interactivity": 277.4054377122478,
+            "total_throughput": 59296.72599393942,
+            "gpu_count": 2,
+            "concurrency": 8,
+            "throughput_per_chip": 29648.36299696971,
+            "nondominated": true
+          },
+          {
+            "case": "C03",
+            "series": "measurement",
+            "interactivity": 270.856728484368,
+            "total_throughput": 59077.956033599185,
+            "gpu_count": 2,
+            "concurrency": 8,
+            "throughput_per_chip": 29538.978016799592,
+            "nondominated": true
+          },
+          {
+            "case": "C03",
+            "series": "inferencex",
+            "interactivity": 268.0965147453083,
+            "total_throughput": 58771.5211,
+            "gpu_count": 2,
+            "concurrency": 8,
+            "throughput_per_chip": 29385.76055,
+            "nondominated": true
+          },
+          {
+            "case": "C04",
+            "series": "simulation",
+            "interactivity": 210.053686563827,
+            "total_throughput": 109343.73221727081,
+            "gpu_count": 2,
+            "concurrency": 16,
+            "throughput_per_chip": 54671.866108635404,
+            "nondominated": true
+          },
+          {
+            "case": "C04",
+            "series": "measurement",
+            "interactivity": 203.00601910046646,
+            "total_throughput": 108705.92348829309,
+            "gpu_count": 2,
+            "concurrency": 16,
+            "throughput_per_chip": 54352.961744146545,
+            "nondominated": true
+          },
+          {
+            "case": "C04",
+            "series": "inferencex",
+            "interactivity": 202.42914979757086,
+            "total_throughput": 108586.94502,
+            "gpu_count": 2,
+            "concurrency": 16,
+            "throughput_per_chip": 54293.47251,
+            "nondominated": true
+          },
+          {
+            "case": "C05",
+            "series": "simulation",
+            "interactivity": 126.47835013304638,
+            "total_throughput": 216946.24623907648,
+            "gpu_count": 2,
+            "concurrency": 32,
+            "throughput_per_chip": 108473.12311953824,
+            "nondominated": true
+          },
+          {
+            "case": "C05",
+            "series": "measurement",
+            "interactivity": 114.24144142892723,
+            "total_throughput": 209687.66476602817,
+            "gpu_count": 2,
+            "concurrency": 32,
+            "throughput_per_chip": 104843.83238301409,
+            "nondominated": true
+          },
+          {
+            "case": "C05",
+            "series": "inferencex",
+            "interactivity": 111.73184357541899,
+            "total_throughput": 208701.51288,
+            "gpu_count": 2,
+            "concurrency": 32,
+            "throughput_per_chip": 104350.75644,
+            "nondominated": true
+          },
+          {
+            "case": "C07",
+            "series": "simulation",
+            "interactivity": 421.03309237185505,
+            "total_throughput": 25104.338428761694,
+            "gpu_count": 4,
+            "concurrency": 1,
+            "throughput_per_chip": 6276.084607190423,
+            "nondominated": true
+          },
+          {
+            "case": "C07",
+            "series": "measurement",
+            "interactivity": 415.4924260479092,
+            "total_throughput": 24358.808325148548,
+            "gpu_count": 4,
+            "concurrency": 1,
+            "throughput_per_chip": 6089.702081287137,
+            "nondominated": true
+          },
+          {
+            "case": "C07",
+            "series": "inferencex",
+            "interactivity": 416.6666666666667,
+            "total_throughput": 23922.51312,
+            "gpu_count": 4,
+            "concurrency": 1,
+            "throughput_per_chip": 5980.62828,
+            "nondominated": true
+          },
+          {
+            "case": "C08",
+            "series": "simulation",
+            "interactivity": 379.08682601577317,
+            "total_throughput": 25586.08448018923,
+            "gpu_count": 4,
+            "concurrency": 2,
+            "throughput_per_chip": 6396.521120047308,
+            "nondominated": true
+          },
+          {
+            "case": "C08",
+            "series": "measurement",
+            "interactivity": 374.83367285765854,
+            "total_throughput": 24506.166855598025,
+            "gpu_count": 4,
+            "concurrency": 2,
+            "throughput_per_chip": 6126.541713899506,
+            "nondominated": false
+          },
+          {
+            "case": "C08",
+            "series": "inferencex",
+            "interactivity": 371.74721189591077,
+            "total_throughput": 24448.08168,
+            "gpu_count": 4,
+            "concurrency": 2,
+            "throughput_per_chip": 6112.02042,
+            "nondominated": false
+          },
+          {
+            "case": "C09",
+            "series": "simulation",
+            "interactivity": 329.6279441556241,
+            "total_throughput": 60969.13467180096,
+            "gpu_count": 4,
+            "concurrency": 8,
+            "throughput_per_chip": 15242.28366795024,
+            "nondominated": true
+          },
+          {
+            "case": "C09",
+            "series": "measurement",
+            "interactivity": 317.2975596081994,
+            "total_throughput": 59967.3674235281,
+            "gpu_count": 4,
+            "concurrency": 8,
+            "throughput_per_chip": 14991.841855882025,
+            "nondominated": true
+          },
+          {
+            "case": "C09",
+            "series": "inferencex",
+            "interactivity": 320.5128205128205,
+            "total_throughput": 60126.24108,
+            "gpu_count": 4,
+            "concurrency": 8,
+            "throughput_per_chip": 15031.56027,
+            "nondominated": false
+          },
+          {
+            "case": "C10",
+            "series": "simulation",
+            "interactivity": 273.9595448947161,
+            "total_throughput": 112301.2726873907,
+            "gpu_count": 4,
+            "concurrency": 16,
+            "throughput_per_chip": 28075.318171847674,
+            "nondominated": false
+          },
+          {
+            "case": "C10",
+            "series": "measurement",
+            "interactivity": 261.45129025206563,
+            "total_throughput": 111765.14490595736,
+            "gpu_count": 4,
+            "concurrency": 16,
+            "throughput_per_chip": 27941.28622648934,
+            "nondominated": false
+          },
+          {
+            "case": "C10",
+            "series": "inferencex",
+            "interactivity": 262.4671916010499,
+            "total_throughput": 111446.77744,
+            "gpu_count": 4,
+            "concurrency": 16,
+            "throughput_per_chip": 27861.69436,
+            "nondominated": false
+          }
+        ]
+      }
+    ]
+  },
+  "k3_comparisons": {
+    "reference_tpot_statistic": "mean",
+    "reference_projection": {
+      "projection_id": "kimi-k3-static-mean-tpot-v1",
+      "source_release_id": "realrun-kimi-k3-mi355x-sglang-0522-tp8-20261208-all",
+      "source_release_aggregation": "median",
+      "source_field": "tpot_ms_mean",
+      "method": "Use each retained run's mean request TPOT; one run per case",
+      "source_evidence_modified": false
+    },
+    "complete": {
+      "tpot_ms": {
+        "point_count": 35,
+        "mape_percent": 3.9997545702285118,
+        "median_ape_percent": 2.0889835257200584,
+        "maximum_ape_percent": 11.381833241303138,
+        "points_ape_at_most_15_percent": 35
+      },
+      "interactivity_tps_user": {
+        "point_count": 35,
+        "mape_percent": 4.185636871233521,
+        "median_ape_percent": 2.0462379520056304,
+        "maximum_ape_percent": 12.843679414284582,
+        "points_ape_at_most_15_percent": 35
+      },
+      "decode_output_tps_gpu": {
+        "point_count": 35,
+        "mape_percent": 3.996754713906448,
+        "median_ape_percent": 2.098962031403993,
+        "maximum_ape_percent": 13.617907276701422,
+        "points_ape_at_most_15_percent": 35
+      },
+      "total_tps_gpu": {
+        "point_count": 35,
+        "mape_percent": 3.996754713906448,
+        "median_ape_percent": 2.0989620314039827,
+        "maximum_ape_percent": 13.617907276701422,
+        "points_ape_at_most_15_percent": 35
+      }
+    },
+    "displayed": {
+      "tpot_ms": {
+        "point_count": 28,
+        "mape_percent": 4.138042135721904,
+        "median_ape_percent": 2.1823707138842035,
+        "maximum_ape_percent": 11.381833241303138,
+        "points_ape_at_most_15_percent": 28
+      },
+      "interactivity_tps_user": {
+        "point_count": 28,
+        "mape_percent": 4.413941812626128,
+        "median_ape_percent": 2.1356409761156305,
+        "maximum_ape_percent": 12.843679414284582,
+        "points_ape_at_most_15_percent": 28
+      },
+      "decode_output_tps_gpu": {
+        "point_count": 28,
+        "mape_percent": 4.145665991769918,
+        "median_ape_percent": 2.045032419574806,
+        "maximum_ape_percent": 13.617907276701422,
+        "points_ape_at_most_15_percent": 28
+      },
+      "total_tps_gpu": {
+        "point_count": 28,
+        "mape_percent": 4.145665991769918,
+        "median_ape_percent": 2.0450324195748024,
+        "maximum_ape_percent": 13.617907276701422,
+        "points_ape_at_most_15_percent": 28
+      }
+    }
+  },
+  "agentx_comparisons": {
+    "interactivity_statistic": "p90",
+    "matched_replay": {
+      "matched_settings": 9,
+      "interactivity_MAPE_percent": 3.453402053136081,
+      "throughput_MAPE_percent": 2.2118617744469664
+    }
+  },
+  "fixed_prefix_comparisons": {
+    "interactivity_statistic": "p90",
+    "panels": {
+      "128K prefix reuse; 512 new / 2K output": {
+        "matched_settings": 9,
+        "interactivity_MAPE_percent": 5.637771693364623,
+        "throughput_MAPE_percent": 12.358710709549376
+      },
+      "256K prefix reuse; 512 new / 2K output": {
+        "matched_settings": 9,
+        "interactivity_MAPE_percent": 6.017182144082491,
+        "throughput_MAPE_percent": 13.739149919426202
+      }
+    }
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "resource_version": "2026.08",
+  "models": {
+    "Qwen/Qwen3-32B-FP8": {
+      "filename": "Qwen--Qwen3-32B-FP8_config.json",
+      "architecture": "Qwen3ForCausalLM",
+      "family": "LLAMA",
+      "source_url": "https://huggingface.co/Qwen/Qwen3-32B-FP8/blob/main/config.json",
+      "source_revision": null
+    },
+    "deepseek-ai/DeepSeek-R1": {
+      "filename": "deepseek-ai--DeepSeek-R1_config.json",
+      "architecture": "DeepseekV3ForCausalLM",
+      "family": "DEEPSEEK",
+      "source_url": "https://huggingface.co/deepseek-ai/DeepSeek-R1/blob/main/config.json",
+      "source_revision": null
+    },
+    "deepseek-ai/DeepSeek-V4-Pro": {
+      "filename": "deepseek-ai--DeepSeek-V4-Pro_config.json",
+      "architecture": "DeepseekV4ForCausalLM",
+      "family": "DEEPSEEKV4",
+      "source_url": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro/blob/b5968e9190ef611bbf34a7229255be88a0e937c1/config.json",
+      "source_revision": "b5968e9190ef611bbf34a7229255be88a0e937c1"
+    },
+    "Qwen/Qwen3.5-397B-A17B": {
+      "filename": "Qwen--Qwen3.5-397B-A17B_config.json",
+      "architecture": "Qwen3_5MoeForConditionalGeneration",
+      "family": "QWEN35",
+      "source_url": "https://huggingface.co/Qwen/Qwen3.5-397B-A17B/blob/main/config.json",
+      "source_revision": "main",
+      "variants": {
+        "bf16": {
+          "filename": "Qwen--Qwen3.5-397B-A17B--bf16_config.json",
+          "source_url": "https://huggingface.co/Qwen/Qwen3.5-397B-A17B/blob/8472618112abcbd45acbcdc58436aff4233c23f7/config.json",
+          "source_revision": "8472618112abcbd45acbcdc58436aff4233c23f7",
+          "description": "Explicit BF16 formats in text_config.simopus; original checkpoint geometry."
+        }
+      }
+    },
+    "amd/Qwen3.8-2.4T-A95B-Quark-MXFP4": {
+      "filename": "amd--Qwen3.8-2.4T-A95B-Quark-MXFP4_config.json",
+      "architecture": "Qwen3_5MoeForCausalLM",
+      "family": "QWEN35",
+      "source_url": "https://huggingface.co/amd/Qwen3.8-2.4T-A95B-Quark-MXFP4/blob/13dc9676cdd9e2374c3efb50389d3392b975acae/config.json",
+      "source_revision": "13dc9676cdd9e2374c3efb50389d3392b975acae"
+    },
+    "Qwen/Qwen3.8-Flash-Next": {
+      "filename": "Qwen--Qwen3.8-Flash-Next_config.json",
+      "architecture": "Qwen4ExpForConditionalGeneration",
+      "family": "QWEN4EXP",
+      "source_url": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/blob/812d96e10a0dd82b69d749e68693698cf6c36daa/config.json",
+      "source_revision": "812d96e10a0dd82b69d749e68693698cf6c36daa"
+    },
+    "moonshotai/Kimi-K3": {
+      "filename": "moonshotai--Kimi-K3_config.json",
+      "architecture": "KimiK3ForConditionalGeneration",
+      "family": "KIMIK3",
+      "source_url": "https://huggingface.co/moonshotai/Kimi-K3/blob/main/config.json",
+      "source_revision": "main"
+    },
+    "deepseek-ai/DeepSeek-V3.2": {
+      "filename": "deepseek-ai--DeepSeek-V3.2_config.json",
+      "architecture": "DeepseekV32ForCausalLM",
+      "family": "DEEPSEEKV32",
+      "source_url": "https://huggingface.co/deepseek-ai/DeepSeek-V3.2/blob/main/config.json",
+      "source_revision": null
+    },
+    "zai-org/GLM-5.2": {
+      "filename": "zai-org--GLM-5.2_config.json",
+      "architecture": "GlmMoeDsaForCausalLM",
+      "family": "DEEPSEEKV32",
+      "source_url": "https://huggingface.co/zai-org/GLM-5.2/blob/b4734de4facf877f85769a911abafc5283eab3d9/config.json",
+      "source_revision": "b4734de4facf877f85769a911abafc5283eab3d9"
+    },
+    "amd/GLM-5.2-MXFP4": {
+      "filename": "amd--GLM-5.2-MXFP4_config.json",
+      "architecture": "GlmMoeDsaForCausalLM",
+      "family": "DEEPSEEKV32",
+      "source_url": "https://huggingface.co/amd/GLM-5.2-MXFP4/blob/386bd0e4ec821f7b07975701cec3c3b953a5576a/config.json",
+      "source_revision": "386bd0e4ec821f7b07975701cec3c3b953a5576a"
+    },
+    "zai-org/GLM-5.3": {
+      "filename": "zai-org--GLM-5.3_config.json",
+      "architecture": "GlmMoeDsaForCausalLM",
+      "family": "DEEPSEEKV32",
+      "source_url": "https://huggingface.co/zai-org/GLM-5.3/blob/ba32f8c19c8738e2c57c71798c601d477a7bf844/config.json",
+      "source_revision": "ba32f8c19c8738e2c57c71798c601d477a7bf844"
+    },
+    "amd/DeepSeek-R1-0528-MXFP4": {
+      "filename": "amd--DeepSeek-R1-0528-MXFP4_config.json",
+      "architecture": "DeepseekV3ForCausalLM",
+      "family": "DEEPSEEK",
+      "source_url": "https://huggingface.co/amd/DeepSeek-R1-0528-MXFP4/blob/913fc83b2d3962dbc2682d6b97e9ef31acb4bf5a/config.json",
+      "source_revision": "913fc83b2d3962dbc2682d6b97e9ef31acb4bf5a"
+    },
+    "zai-org/GLM-5.3-Flash": {
+      "filename": "zai-org--GLM-5.3-Flash_config.json",
+      "architecture": "Glm5NextForConditionalGeneration",
+      "family": "GLM5NEXT",
+      "source_url": "https://huggingface.co/zai-org/GLM-5.3-Flash/blob/46a050bec13002ad29ee795c16e61cf4fa3c4a9c/config.json",
+      "source_revision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c"
+    },
+    "deepseek-ai/DeepSeek-V4.1-Flash": {
+      "filename": "deepseek-ai--DeepSeek-V4.1-Flash_config.json",
+      "architecture": "DeepseekV41ForCausalLM",
+      "family": "DEEPSEEKV41",
+      "source_url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/dba1be0a40aa45a94ad051997016db3960a90277/config.json",
+      "source_revision": "dba1be0a40aa45a94ad051997016db3960a90277"
+    }
+  }
+}

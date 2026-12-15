@@ -1,0 +1,10 @@
+schema_version: 3
+description: >-
+  Kimi-K3 on eight GPUs: TP8, one request of 4096 tokens. trace_decode replays decode
+  steps of the full model and loads the trained weights; the module Collections use
+  dummy or synthetic weights.
+parallel_workers: 8
+collect:
+  model:
+    model: moonshotai/Kimi-K3
+    grid: {batch_size: [1], prefill_extend_len: [4096], decode_prefix_len: [4096], tp_size: [8], moe_ep_size: [1]}
