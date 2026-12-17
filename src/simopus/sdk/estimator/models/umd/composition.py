@@ -151,10 +151,16 @@ def evaluate_composition(
         if group not in layer_repeat:
             raise KeyError(f"composition references unknown layer_group {group!r}")
         total = PerformanceResult(0.0, source="silicon")
-        for _ in range(int(layer_repeat[group])):
-            total += evaluate_composition(
-                expr[2], env=env, layer_repeat=layer_repeat, resolve_node=resolve_node
-            )
+        count = int(layer_repeat[group])
+        if count <= 0:
+            return total
+        # Every repetition sees the same env and resolved nodes, so evaluate the
+        # child once and keep adding it to preserve the repeated-addition order.
+        layer = evaluate_composition(
+            expr[2], env=env, layer_repeat=layer_repeat, resolve_node=resolve_node
+        )
+        for _ in range(count):
+            total += layer
         return total
     if op == "scale":
         if len(expr) != 3:
