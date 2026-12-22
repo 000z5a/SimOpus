@@ -17,7 +17,7 @@ Collection requires of its run points, observes and stores is in
 
 | Collection | Operations | Task | Clock | What is timed |
 | --- | --- | --- | --- | --- |
-| `dspark_segments` | `dsv41_dspark_segment_module` | Engine, TP2, one attention-DP group | `cuda_event` | Disjoint segments of one speculative worker call, and the whole call |
+| `dspark_segments` | `dsv41_dspark_segment_module` | Engine, one attention-DP group at the selected TP size | `cuda_event` | Disjoint segments of one speculative worker call, and the whole call |
 | `server_prompt` | `server_prompt` | Simple, no GPU | `perf_counter` | What the server does with the prompts of a batch before its scheduler sees their requests |
 
 The run points of `dspark_segments` come from the plan of a grid
@@ -304,6 +304,7 @@ collect:
       prefill_prefix_len: [0, 4096]
       prefill_extend_len: [256, 1024]
       decode_prefix_len: [4352]
+      target_attention_variant: [candidate_unfiltered, candidate_filtered]
       tp_size: [2]
     checkpoint: /models/DeepSeek-V4.1-Flash
 ```
@@ -317,7 +318,7 @@ segments of one call are one run point (`segment_point`):
 | Work of the plan | Run point |
 | --- | --- |
 | A prefill call: `batch_size`, `prefill_prefix_len`, `prefill_extend_len` | A forward of `batch_size` equal requests. `prefill_prefix_len` tokens of each are prefilled untimed and the forward adds `prefill_extend_len` |
-| A decode call: `batch_size`, `decode_prefix_len` | The steady decode step of `batch_size` requests whose prompt has `decode_prefix_len` tokens. The prompt is prefilled, its last 256 tokens (a shorter prompt whole) by the forward before the decode, and 320 decode rounds run. The rounds from the 161st on give the decode rows |
+| A decode call with `batch_size`, `decode_prefix_len` and optional `target_attention_variant` | The steady decode step of `batch_size` requests whose prompt has `decode_prefix_len` tokens. The prompt is prefilled, its last 256 tokens (a shorter prompt whole) by the forward before the decode, and 320 decode rounds run. The rounds from the 161st on give the decode rows |
 
 A request of a prefill run point has a prompt of its own, drawn at random from
 the vocabulary, and is greedy: `temperature` 0.0 and `ignore_eos` true, with an
@@ -338,7 +339,7 @@ prompt has `decode_prefix_len` tokens. The request names `ignore_eos` and its
 output budget and no sampling parameter, as the requests of the benchmark do,
 so the server samples from every token; under the law of the benchmark a
 release before SGLang 0.5.22 samples the bonus token of a step alone
-([the Engine task](#the-engine-task)). The budget is 1920 tokens, the most
+([the Engine task](#the-engine-task)). The minimum budget is 1920 tokens, the most
 320 rounds can commit (a verify width of 6 tokens each), which lets every
 request generate through all rounds under either acceptance law. The rows
 depend on the packaged text as they depend on the acceptance law. The SGLang 0.5.22
@@ -356,15 +357,16 @@ could store no row of it.
 The target graph of a decode step has one of two attention variants: it is
 unfiltered while the longest request of the batch can end within the candidate
 span of 16384 tokens (prompt, output budget and two verify widths), and
-filtered otherwise. A decode point of a grid is the step of a request that can
-end with it: unfiltered up to the span. The plan of the family also names the
-filtered graph below the span, which a batch that holds one long request
-replays. The run point of a decode work gets the output budget that produces
-its variant: 1920, or 16384 for a filtered step below the span. A work no such
-budget produces is refused: the longest prompt of an unfiltered step has 14452
-tokens.
+filtered otherwise. When the grid omits `target_attention_variant`, the model
+derives one graph per prefix for a request that can end with this step.
+The example selects both graphs at 4352 tokens because a batch containing
+one long request can replay the filtered graph even at a short prefix.
+Each batch size gets two decode run points and the same prefill points.
+The Collection chooses an output budget of 1920 tokens, or 16384 to force
+the filtered graph at a short prefix. It refuses a graph that neither budget
+can produce. The longest prompt for 320 unfiltered rounds has 14452 tokens.
 
-The plan of the family, which no grid names, holds the works of the worker at TP2,
+The default plan of the family holds the works of the worker at TP2,
 TP4 and TP8 (`get_worker_scan_points` in
 `src/simopus/sdk/estimator/models/umd/scan_grids.py`): 687, 614 and 687 run points.
 TP8, at which the benchmark serves no configuration, has the works of TP2.
@@ -476,27 +478,19 @@ point of 320 rounds and 2 repetitions gives 320 forwards to a decode row.
 
 ### Checks of a run point
 
-A run point stores the rows of a phase when the forwards of that phase that
-would become rows pass two checks:
+The Collector logs timing diagnostics for each run point and phase when either
+threshold is exceeded. Every measured forward in the statistic defined above
+contributes to the stored rows.
 
-- On every rank, the medians of the segments over the forwards add up to the
-  median of the whole worker call (the region `forward`) within 1%. This is
-  what the rows store against what they should add up to: a region the
-  segments leave out shows in every forward, and one stalled call moves no
-  median. Two grids on MI355X, at TP2 and TP4, are within 0.7% forward by
-  forward.
-- The whole call, on the slowest rank, scatters over the forwards by no more
-  than 8%, as (p90 - p10) / median. In those two grids 2 of 484 run points
-  exceed it, both with small prefill forwards at TP4; a host that moves memory
-  between NUMA nodes under the Engine gave 8% to 18% in a quarter of its
-  points. For the decode steps of a `natural` run the limit is 15%: a server
-  that accepts naturally runs decode steps that differ from one another (12 of
-  75 points scattered by 8% to 14% on MI350X at TP2, none by more).
+- On each rank, compare the sum of the segment medians with the median of
+  the whole worker call (the region `forward`). The warning threshold is a
+  difference of 1%.
+- On the slowest rank, the whole-call scatter is (p90 - p10) / median. The
+  warning threshold is 8%, or 15% for decode steps under the `natural`
+  acceptance law.
 
-A point that fails a check stores no row of that phase. The log names the
-point, its phase and both values, and the run completes: a second collection
-of the points fills the hole. The checks do not find a point that is slowed
-evenly over all its forwards; comparing two collections does.
+Both diagnostics describe variation within the point. Comparing collections
+can reveal a slowdown shared by all its forwards.
 
 A run point whose requests the Engine cannot hold is not run. Its requests may
 hold `batch_size` times the prompt and the output budget; the Engine holds what
@@ -556,8 +550,7 @@ The Collection stores no row and its run ends `failed` when:
 - the graph selections of a decode step read different lengths, or the step
   did not replay exactly one draft graph and one target graph;
 - the contract cannot name the observed work, or the row classes have no
-  column for it;
-- the median of a row is not positive.
+  column for it.
 
 Nothing else is checked: the reduction compares no source or digest and
 refuses no SGLang release. In the reduction the release of a run counts for

@@ -73,7 +73,7 @@ An entry names its subject, a `model` or an `op`, and its `grid`:
 | `op` | Operation name, such as `gemm` or `fused_moe` |
 | `grid` | Axis to list of values; the entry is the product of its axes |
 | `collections` | Model entry: keep only these Collections, by the names of the [catalog](../../developer/reference/collector-measurements.md#catalog) |
-| `checkpoint` | Model entry: directory of the trained weights, the one that holds `config.json` and the `*.safetensors` files. It belongs to the model: one entry names it for every entry of that model, and entries of one model that name different directories are refused. Required by a model whose Collections read it: those that load trained weights (the server and Engine Collections and Kimi-K3 `trace_decode`) and the `server_prompt` Collection of DeepSeek V4.1 Flash, which reads its tokenizer. Without it, or when it is not a directory, the collection and a dry run where a GPU is visible refuse the job before anything is stored, naming the model and those Collections. A server Collection is refused, by a dry run as by the collection and before anything is stored, when the `architectures` or the `quantization_config` of the directory's `config.json` differ from the bundled configuration of the model, since its rows are stored as that model's. With the [dummy load format](#collect-without-weights) the directory needs no weight file. SimOpus downloads nothing |
+| `checkpoint` | Directory shared by every entry for this model. Give one directory per model. See [checkpoint resolution](#checkpoint-resolution) for local files and downloads. |
 
 Several entries may name one model: their work is collected together, each
 shape once. The command collects the entries of one model as one run of
@@ -90,6 +90,7 @@ outside the product of the first.
 | `prefill_extend_len` | none | Tokens a prefill forward adds to a request. Given: prefill is collected |
 | `prefill_prefix_len` | `[0]` | Tokens of a request in the KV cache before a prefill forward; a positive value needs a model with a prefix operation |
 | `decode_prefix_len` | none | Tokens of a request in the KV cache before a decode forward. Given: decode is collected |
+| `target_attention_variant` | derived from each decode prefix | DeepSeek V4.1 Flash DSpark only. Select `candidate_unfiltered`, `candidate_filtered` or both at every `decode_prefix_len`. Each value may appear once. Prefill is unchanged |
 | `tp_size` | `[1]` | Ranks of the tensor-parallel group of the attention |
 | `attention_dp_size` | `[1]` | Copies of the attention, each on `tp_size` ranks with requests of its own; the MoE runs on all `tp_size × attention_dp_size` ranks. A model whose operations do not describe attention data parallelism, Qwen3-32B-FP8, Kimi-K3, DeepSeek V4 Pro or V4.1 Flash, GLM-5.3-Flash or Qwen3.8-Flash-Next, takes 1: the planner refuses another value and names the model |
 | `moe_ep_size` | `[1]` | Expert-parallel size of the MoE; it divides `tp_size × attention_dp_size` and the expert count, and `tp_size × attention_dp_size / moe_ep_size` divides the expert width (`moe_intermediate_size`). A model whose operations do not describe expert parallelism, a dense model or DeepSeek V4.1 Flash, takes 1; Qwen3.8-Flash-Next takes more than 1 |
@@ -257,6 +258,38 @@ source: {description: "...", job: "<text of the job file>", command: [...]}
 
 The [schema reference](../../developer/reference/schemas.md#collectplan-v2)
 describes the CollectPlan of a run. A CollectPlan names no platform.
+
+## Checkpoint resolution
+
+Before a collection starts, the routed tasks determine which models read
+trained weights. For each such target, the Collector reuses local files or
+downloads the missing checkpoint with `huggingface_hub` using the model ID.
+The invocation records the resolved directory in `launch.checkpoint`.
+
+- With no directory, a local collection checks the default Hugging Face cache
+  and fetches the default revision on a miss. The Hub client reads its usual
+  credentials, including the saved token file.
+- A path ending in `models--ORG--MODEL/snapshots/COMMIT` selects that cache
+  and full Hub commit. The Collector checks `config.json` and the indexed
+  shards before fetching missing files. If the Hub reuses an empty cached
+  file, the Collector fetches that file again at the same revision.
+  Mount the whole cache so links to
+  `blobs/` work. When no index is present, a numbered shard set must
+  contain every part. A missing or empty custom directory receives a local
+  copy. In a nonempty custom directory without complete weights, the
+  Collector uses a separate Hub snapshot below that directory. The invocation
+  names the snapshot and the original loose files stay untouched.
+- [Daemon sites](../../../.github/scripts/collection/README.md#site-settings)
+  require a named snapshot for automatic downloads. An approved site can
+  prepare it in the node cache before mounting it read-only. The measurement
+  container stays offline.
+- A dry run never downloads. Tasks that read only a configuration or tokenizer
+  need those files locally. These include a dummy target and Flash
+  `server_prompt`. A separate draft uses its own local directory. A bundled
+  draft that loads trained weights requires the target snapshot.
+
+A server Collection checks the directory's `config.json` against the model's
+bundled `architectures` and `quantization_config` before storing any rows.
 
 ## Collect without weights
 

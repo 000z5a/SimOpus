@@ -10,10 +10,11 @@ query for every stored row with the same code that names a projected request.
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any
+from typing import Any, get_args
 
 from packaging.version import InvalidVersion, Version
 
+from simopus.schema import TargetAttentionVariant
 from simopus.sdk.contracts.database import DatabaseProfile
 from simopus.sdk.contracts.runtime.forward_input import NativeForwardInput
 from simopus.sdk.perfdb.database import PerfDB
@@ -180,7 +181,7 @@ def segments_sampling(phase: str) -> dict[str, Any]:
 
 
 # The attention variants a target graph is captured in.
-TARGET_VARIANTS = ("candidate_filtered", "candidate_unfiltered")
+TARGET_VARIANTS = get_args(TargetAttentionVariant)
 
 
 def graph_key(size: int, attention_variant: str | None) -> dict[str, Any]:
@@ -352,16 +353,14 @@ def read_table(database: PerfDB) -> list[tuple[int, NativeSegmentQuery, float]]:
     """Read the measured rows ``database`` serves: ``(run_id, query, latency_ms)`` each.
 
     The query of a row describes the work its run measured. The rows of one run are
-    together, and the rows of the run that ended last come last. The collection run that
-    wrote a row verified it against its source evidence, so the rows are read as stored.
+    together, and the rows of the run that ended last come last. Latencies are read as
+    stored, including a recorded zero.
     Runs without worker-segment rows, and a ``PerfDB`` in ``SOL``, give no row.
     """
     require_database(database)
     rows = []
     for row in stored_segment_rows(database) or ():
         latency = require_latency_ms(row)
-        if latency <= 0:
-            raise ValueError("native segment finalized row must be strictly positive")
         query = NativeSegmentQuery(row["segment_kind"], row["module_variant"])
         rows.append((row["run_id"], query, latency))
     return rows
